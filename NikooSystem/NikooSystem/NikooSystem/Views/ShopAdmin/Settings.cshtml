@@ -3,7 +3,45 @@
     Layout = "~/Views/Shared/_ShopAdminLayout.cshtml";
     var kind = (SiteKindInfo)ViewBag.Kind;
     var site = kind.SiteNoun;
-    ViewBag.Title = "تنظیمات " + site;
+    var section = (string)ViewBag.Section ?? "identity";
+    string title;
+    string hint;
+    switch (section)
+    {
+        case "look":
+            title = "قالب و رنگ";
+            hint = "قالب آماده، رنگ‌ها و نحوه نشستن تصاویر. ترتیب بخش‌های صفحه از منوی «چیدمان صفحات» عوض می‌شود.";
+            break;
+        case "seo":
+            title = "سئو صفحه اول";
+            hint = "عنوان و توضیحی که در نتایج گوگل برای صفحه اول دیده می‌شود.";
+            break;
+        case "shipping":
+            title = "هزینه ارسال و مرجوعی";
+            hint = "مبلغ ارسال، مهلت و شرایط مرجوعی. درخواست‌های مشتری در منوی «مرجوعی‌ها» است.";
+            break;
+        case "comments":
+            title = "تأیید نظرات";
+            hint = "نظرهای تازه پیش از نمایش در سایت تأیید شوند، یا همان لحظه منتشر شوند.";
+            break;
+        case "booking":
+            title = kind.IsCampus ? "تنظیم رزرو" : "تنظیم نوبت‌دهی";
+            hint = "فاصله نوبت‌ها، مهلت لغو و بیعانه. ساعت کاری هر نفر در صفحه خودش تنظیم می‌شود.";
+            break;
+        case "pay":
+            title = "پرداخت";
+            hint = "درگاه زرین‌پال برای دریافت پول آنلاین.";
+            break;
+        case "account":
+            title = "رمز عبور";
+            hint = "نام کاربری و رمز ورود مالک به این پنل.";
+            break;
+        default:
+            title = "اطلاعات " + site;
+            hint = "نام، لوگو، راه‌های تماس و شبکه‌های اجتماعی. قالب سایت در منوی «قالب و رنگ» است.";
+            break;
+    }
+    ViewBag.Title = title;
     var company = (string)ViewBag.CompanyCode;
     var siteTenant = ViewBag.Tenant as TenantInfo;
     var defaultUrl = (string)ViewBag.StoreUrl;
@@ -21,65 +59,22 @@
         <div class="admin-page-head-title">
             <span class="admin-page-head-accent" aria-hidden="true"></span>
             <div>
-                <h2>تنظیمات @site</h2>
-                <p class="text-muted small mb-0 mt-1">هر بخش را از تب‌ها باز کنید؛ با «ذخیره تنظیمات» همه تغییرات یک‌جا ثبت می‌شوند.</p>
+                <h2>@title</h2>
+                <p class="text-muted small mb-0 mt-1">@hint</p>
             </div>
         </div>
         <div class="admin-page-head-actions">
-            <button class="btn-store admin-page-head-action" type="submit" form="settingsForm"><i class="bi bi-check2"></i> ذخیره تنظیمات</button>
+            <button class="btn-store admin-page-head-action" type="submit" form="settingsForm"><i class="bi bi-check2"></i> ذخیره</button>
         </div>
     </div>
 
-    <ul class="nav nav-pills settings-tabs flex-wrap gap-1 mb-3" id="settingsTabs" role="tablist">
-        <li class="nav-item" role="presentation">
-            <button class="nav-link active" type="button" data-bs-toggle="tab" data-bs-target="#set-identity" role="tab"><i class="bi bi-shop"></i> هویت و تماس</button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#set-look" role="tab"><i class="bi bi-palette"></i> ظاهر</button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#set-social" role="tab"><i class="bi bi-share"></i> شبکه‌های اجتماعی</button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#set-seo" role="tab"><i class="bi bi-google"></i> سئو و آدرس</button>
-        </li>
-        @if (kind.IsShop)
-        {
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#set-shop" role="tab"><i class="bi bi-truck"></i> فروش و ارسال</button>
-            </li>
-        }
-        @if (kind.IsContent)
-        {
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#set-content" role="tab"><i class="bi bi-chat-dots"></i> نظرات</button>
-            </li>
-        }
-        @if (kind.Schedules)
-        {
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#set-booking" role="tab"><i class="bi bi-calendar3"></i> @(kind.IsCampus ? "کلاس و رزرو" : "نوبت‌دهی")</button>
-            </li>
-        }
-        @if (kind.TakesPayments)
-        {
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#set-pay" role="tab"><i class="bi bi-credit-card"></i> پرداخت</button>
-            </li>
-        }
-        @if (isOwner)
-        {
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" type="button" data-bs-toggle="tab" data-bs-target="#set-owner" role="tab"><i class="bi bi-person-lock"></i> حساب مالک</button>
-            </li>
-        }
-    </ul>
-
-    @using (Html.BeginForm("Settings", "ShopAdmin", new { company }, FormMethod.Post, new { enctype = "multipart/form-data", id = "settingsForm" }))
+    @using (Html.BeginForm((string)ViewContext.RouteData.Values["action"], "ShopAdmin", new { company }, FormMethod.Post, new { enctype = "multipart/form-data", id = "settingsForm" }))
     {
         @Html.AntiForgeryToken()
         <div class="tab-content">
-            <div class="tab-pane fade show active" id="set-identity" role="tabpanel">
+            @if (section == "identity")
+            {
+            <div>
                 <div class="panel-card settings-pane">
                     <h5 class="settings-pane-title">هویت و اطلاعات تماس</h5>
                     <div class="row g-3">
@@ -130,8 +125,11 @@
                     </div>
                 </div>
             </div>
+            }
 
-            <div class="tab-pane fade" id="set-look" role="tabpanel">
+            @if (section == "look")
+            {
+            <div>
                 <div class="panel-card settings-pane mb-3">
                     <h5 class="settings-pane-title">رنگ و فوتر</h5>
                     <div class="row g-3">
@@ -164,8 +162,11 @@
                     </div>
                 </div>
             </div>
+            }
 
-            <div class="tab-pane fade" id="set-social" role="tabpanel">
+            @if (section == "identity")
+            {
+            <div class="mt-3">
                 <div class="panel-card settings-pane">
                     <h5 class="settings-pane-title">شبکه‌های اجتماعی</h5>
                     <p class="text-muted small">لینک کامل هر شبکه را وارد کنید تا در فوتر نمایش داده شود.</p>
@@ -181,8 +182,11 @@
                     </div>
                 </div>
             </div>
+            }
 
-            <div class="tab-pane fade" id="set-seo" role="tabpanel">
+            @if (section == "seo")
+            {
+            <div>
                 <div class="panel-card settings-pane mb-3">
                     <h5 class="settings-pane-title"><i class="bi bi-google"></i> نمایش در گوگل</h5>
                     <p class="text-muted small">عنوان و توضیح صفحه اول در نتایج جستجو. راهنمای کامل در <a href="@Url.Action("SeoGuide","ShopAdmin", new { company })">سئو و گوگل</a>.</p>
@@ -243,13 +247,14 @@
                     </p>
                 </div>
             </div>
+            }
 
-            @if (kind.IsShop)
+            @if (section == "shipping" && kind.IsShop)
             {
-                <div class="tab-pane fade" id="set-shop" role="tabpanel">
+                <div>
                     <div class="panel-card settings-pane mb-3">
                         <h5 class="settings-pane-title"><i class="bi bi-truck"></i> ارسال و انبار</h5>
-                        <p class="text-muted small">هزینه ارسال روی سبد و تسویه محاسبه می‌شود. <a href="@Url.Action("ShippingGuide","ShopAdmin", new { company })">راهنمای ارسال و مرجوعی</a></p>
+                        <p class="text-muted small">هزینه ارسال روی سبد و تسویه محاسبه می‌شود. <a href="@Url.Action("ShippingGuide","ShopAdmin", new { company })">راهنمای ارسال</a></p>
                         <div class="row g-3">
                             <div class="col-md-4">
                                 <label class="form-label">هزینه ارسال (تومان)</label>
@@ -293,19 +298,12 @@
                             </div>
                         </div>
                     </div>
-                    <div class="panel-card settings-pane">
-                        <h5 class="settings-pane-title"><i class="bi bi-graph-up"></i> ترب</h5>
-                        <p class="text-muted small mb-0">
-                            اتصال محصولات به ترب @(Model.EnableTorob ? "روشن" : "خاموش") است.
-                            فعال‌سازی و آدرس API در صفحه <a href="@Url.Action("Torob","ShopAdmin", new { company })">اتصال به ترب</a>.
-                        </p>
-                    </div>
                 </div>
             }
 
-            @if (kind.IsContent)
+            @if (section == "comments" && kind.IsContent)
             {
-                <div class="tab-pane fade" id="set-content" role="tabpanel">
+                <div>
                     <div class="panel-card settings-pane">
                         <h5 class="settings-pane-title">نظرات خوانندگان</h5>
                         @Html.BoolField("ModerateComments", Model.ModerateComments, "نظرها پیش از نمایش در سایت، توسط مدیر تأیید شوند")
@@ -314,9 +312,9 @@
                 </div>
             }
 
-            @if (kind.Schedules)
+            @if (section == "booking" && kind.Schedules)
             {
-                <div class="tab-pane fade" id="set-booking" role="tabpanel">
+                <div>
                     <div class="panel-card settings-pane">
                         <h5 class="settings-pane-title">@(kind.IsCampus ? "کلاس خصوصی و رزرو سالن" : "نوبت‌دهی")</h5>
                         <p class="text-muted small">@(kind.IsCampus
@@ -366,9 +364,9 @@
                 </div>
             }
 
-            @if (kind.TakesPayments)
+            @if (section == "pay" && kind.TakesPayments)
             {
-                <div class="tab-pane fade" id="set-pay" role="tabpanel">
+                <div>
                     <div class="panel-card settings-pane">
                         <h5 class="settings-pane-title"><i class="bi bi-credit-card"></i> درگاه پرداخت</h5>
                         @if (kind.IsShop || kind.IsDigital || kind.IsCampus)
@@ -392,15 +390,15 @@
                 </div>
             }
 
-            @if (isOwner)
+            @if (section == "account" && isOwner)
             {
-                <div class="tab-pane fade" id="set-owner" role="tabpanel">
+                <div>
                     <div class="panel-card settings-pane">
-                        <h5 class="settings-pane-title">حساب مالک @site</h5>
+                        <h5 class="settings-pane-title">ورود مالک به پنل</h5>
                         <div class="row g-3">
-                            <div class="col-md-4"><label class="form-label">نام کاربری مالک</label>@Html.TextBoxFor(m => m.AdminUsername, new { @class = "form-control", dir = "ltr" })</div>
-                            <div class="col-md-4"><label class="form-label">رمز جدید (اختیاری)</label><input class="form-control" type="password" name="newPassword" autocomplete="new-password" /></div>
-                            <div class="col-12"><p class="small text-muted mb-0">کاربران فرعی را از منوی <a href="@Url.Action("PanelUsers","ShopAdmin", new { company })">کاربران پنل</a> بسازید.</p></div>
+                            <div class="col-md-4"><label class="form-label">نام کاربری</label>@Html.TextBoxFor(m => m.AdminUsername, new { @class = "form-control", dir = "ltr" })</div>
+                            <div class="col-md-4"><label class="form-label">رمز جدید</label><input class="form-control" type="password" name="newPassword" autocomplete="new-password" /></div>
+                            <div class="col-12"><p class="small text-muted mb-0">اگر رمز جدید را خالی بگذارید، رمز فعلی می‌ماند. کاربران فرعی را از منوی <a href="@Url.Action("PanelUsers","ShopAdmin", new { company })">کاربران پنل</a> بسازید.</p></div>
                         </div>
                     </div>
                 </div>
@@ -412,23 +410,19 @@
 @section scripts {
 <script>
 (function () {
-    var tabs = document.getElementById('settingsTabs');
-    if (!tabs || !window.bootstrap) return;
-    var key = 'nikoo-settings-tab';
-    var saved = null;
-    try { saved = sessionStorage.getItem(key); } catch (e) { }
+    var go = {
+        'set-identity': '@Url.Action("Settings", "ShopAdmin", new { company })',
+        'set-social': '@Url.Action("Settings", "ShopAdmin", new { company })',
+        'set-look': '@Url.Action("StoreLook", "ShopAdmin", new { company })',
+        'set-seo': '@Url.Action("StoreSeo", "ShopAdmin", new { company })',
+        'set-shop': '@Url.Action("StoreShipping", "ShopAdmin", new { company })',
+        'set-content': '@Url.Action("StoreComments", "ShopAdmin", new { company })',
+        'set-booking': '@Url.Action("StoreBooking", "ShopAdmin", new { company })',
+        'set-pay': '@Url.Action("StorePay", "ShopAdmin", new { company })',
+        'set-owner': '@Url.Action("StoreAccount", "ShopAdmin", new { company })'
+    };
     var hash = (location.hash || '').replace(/^#/, '');
-    var target = hash || saved;
-    if (target) {
-        var btn = tabs.querySelector('[data-bs-target="#' + target + '"]');
-        if (btn) bootstrap.Tab.getOrCreateInstance(btn).show();
-    }
-    tabs.addEventListener('shown.bs.tab', function (e) {
-        var id = (e.target.getAttribute('data-bs-target') || '').replace(/^#/, '');
-        if (!id) return;
-        try { sessionStorage.setItem(key, id); } catch (err) { }
-        if (history.replaceState) history.replaceState(null, '', '#' + id);
-    });
+    if (go[hash] && go[hash] !== location.pathname) location.replace(go[hash]);
 })();
 </script>
 }

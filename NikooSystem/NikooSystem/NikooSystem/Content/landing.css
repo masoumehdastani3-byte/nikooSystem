@@ -1573,8 +1573,8 @@ body.lf-home .navbar .dropdown ul li:hover > a { color: var(--lf-warm) !importan
 .lf-land-card h3 { font-size: 1.05rem; color: var(--lf-ink); margin: 0 0 .45rem; }
 .lf-land-type p,
 .lf-land-card p { color: var(--lf-muted); line-height: 1.85; margin: 0; flex: 1 1 auto; }
-.lf-land-type-actions { display: flex; gap: .5rem; margin-top: 1rem; }
-.lf-land-type-actions .btn { flex: 1 1 0; }
+.lf-land-type-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.lf-land-type-actions .btn { flex: 1 1 auto; }
 .lf-land-type-more {
   display: flex;
   align-items: center;

@@ -151,6 +151,7 @@ namespace NikooSystem.Controllers
             ViewBag.Reviews = reviews;
             ViewBag.AvgRating = reviews.Any() ? reviews.Average(r => r.Rating) : 0;
             ViewBag.Owned = product.IsDigital() && TenantStore.OwnsProduct(CompanyCode, CurrentCustomerId, product.Id);
+            ViewBag.AttributeDefs = TenantStore.GetAttributeDefs(CompanyCode);
             SeoProduct(product, ViewBag.Category as StoreCategory, reviews);
             return View(product);
         }
@@ -195,20 +196,28 @@ namespace NikooSystem.Controllers
             if (product == null) return HttpNotFound();
             if (quantity < 1) quantity = 1;
 
+            string choiceError;
+            var choice = ProductChoices.Read(
+                ProductChoices.For(product, TenantStore.GetAttributeDefs(CompanyCode)),
+                id => Request.Form["choice_" + id],
+                out choiceError);
+            if (choiceError != null)
+                return Fail(choiceError, "Product", new { slug = product.Slug });
+
             var cart = GetCart();
-            var existing = cart.FirstOrDefault(x => x.ProductId == productId);
+            var same = cart.FirstOrDefault(x => x.ProductId == productId && SameChoice(x.Choice, choice));
             if (product.IsDigital())
             {
                 if (TenantStore.OwnsProduct(CompanyCode, CurrentCustomerId, product.Id))
                     return Fail("این مورد را قبلاً خریده‌اید؛ از «کتابخانه من» به آن دسترسی دارید.", "Product", new { slug = product.Slug });
-                if (existing != null) return Ok("این مورد در سبد خرید شما هست.", "Cart");
+                if (cart.Any(x => x.ProductId == productId)) return Ok("این مورد در سبد خرید شما هست.", "Cart");
                 quantity = 1;
             }
             else
             {
                 if (product.Stock <= 0)
                     return Fail("این محصول در حال حاضر موجود نیست.", "Product", new { slug = product.Slug });
-                var inCart = existing?.Quantity ?? 0;
+                var inCart = cart.Where(x => x.ProductId == productId).Sum(x => x.Quantity);
                 if (inCart + quantity > product.Stock)
                 {
                     quantity = product.Stock - inCart;
@@ -217,7 +226,7 @@ namespace NikooSystem.Controllers
                 }
             }
 
-            if (existing != null) existing.Quantity += quantity;
+            if (same != null) same.Quantity += quantity;
             else
             {
                 var img = product.CoverImage();
@@ -228,11 +237,17 @@ namespace NikooSystem.Controllers
                     Slug = product.Slug,
                     ImageUrl = img?.ThumbUrl ?? img?.LargeUrl,
                     UnitPrice = product.Price,
-                    Quantity = quantity
+                    Quantity = quantity,
+                    Choice = choice
                 });
             }
             SaveCart(cart);
             return Ok("به سبد خرید اضافه شد.", "Cart");
+        }
+
+        private static bool SameChoice(string a, string b)
+        {
+            return string.Equals(a ?? "", b ?? "", StringComparison.Ordinal);
         }
 
         [HttpGet]
@@ -250,15 +265,21 @@ namespace NikooSystem.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [ForKinds(SiteKinds.Shop, SiteKinds.Digital)]
-        public ActionResult UpdateCart(int productId, int quantity)
+        public ActionResult UpdateCart(int productId, int quantity, string choice)
         {
             var cart = GetCart();
-            var item = cart.FirstOrDefault(x => x.ProductId == productId);
+            var item = FindCartLine(cart, productId, choice);
             if (item != null)
             {
                 var product = TenantStore.GetProduct(CompanyCode, productId);
                 if (quantity <= 0) cart.Remove(item);
-                else item.Quantity = product != null && product.IsDigital() ? 1 : quantity;
+                else
+                {
+                    var others = cart.Where(x => x.ProductId == productId && !ReferenceEquals(x, item)).Sum(x => x.Quantity);
+                    if (product != null && !product.IsDigital() && others + quantity > product.Stock)
+                        quantity = Math.Max(1, product.Stock - others);
+                    item.Quantity = product != null && product.IsDigital() ? 1 : quantity;
+                }
                 SaveCart(cart);
             }
             return ToAction("Cart");
@@ -267,12 +288,21 @@ namespace NikooSystem.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [ForKinds(SiteKinds.Shop, SiteKinds.Digital)]
-        public ActionResult RemoveFromCart(int productId)
+        public ActionResult RemoveFromCart(int productId, string choice)
         {
             var cart = GetCart();
-            cart.RemoveAll(x => x.ProductId == productId);
+            var item = FindCartLine(cart, productId, choice);
+            if (item != null) cart.Remove(item);
             SaveCart(cart);
             return ToAction("Cart");
+        }
+
+        private static StoreCartItem FindCartLine(List<StoreCartItem> cart, int productId, string choice)
+        {
+            var matches = cart.Where(x => x.ProductId == productId).ToList();
+            var item = matches.FirstOrDefault(x => SameChoice(x.Choice, choice));
+            if (item == null && string.IsNullOrEmpty(choice) && matches.Count == 1) return matches[0];
+            return item;
         }
 
         private Dictionary<int, StoreProduct> CartProducts(List<StoreCartItem> cart) =>
@@ -365,7 +395,8 @@ namespace NikooSystem.Controllers
                     Title = c.Title,
                     UnitPrice = c.UnitPrice,
                     Quantity = c.Quantity,
-                    IsDigital = products[c.ProductId].IsDigital()
+                    IsDigital = products[c.ProductId].IsDigital(),
+                    Choice = c.Choice
                 }).ToList(),
                 ShippingCost = shipping,
                 ShippingMethod = hasPhysical ? (string.IsNullOrWhiteSpace(CurrentSettings.ShippingMethod) ? "پست پیشتاز" : CurrentSettings.ShippingMethod.Trim()) : null,
@@ -377,11 +408,10 @@ namespace NikooSystem.Controllers
             {
                 var siteName = BaleNotifier.SiteName(CompanyCode);
                 var sms = await SmsService.SendPasswordAsync(CompanyCode, buyer.Mobile, temporaryPassword, siteName);
-                if (sms.Success)
-                    TempData["AccountHint"] = "حساب مشتری با همین موبایل ساخته شد و رمز ورود پیامک شد. از «سفارش‌های من» پیگیری کنید.";
-                else
-                    TempData["AccountHint"] = "حساب مشتری ساخته شد. رمز موقت ورود: " + temporaryPassword + " — آن را نگه دارید و بعد از ورود عوض کنید."
-                        + (string.IsNullOrWhiteSpace(sms.Error) ? "" : " (پیامک: " + sms.Error + ")");
+                TempData["AccountCreated"] = "1";
+                TempData["AccountMobile"] = buyer.Mobile;
+                if (!sms.Success)
+                    TempData["AccountPassword"] = temporaryPassword;
             }
 
             if (!CurrentSettings.EnablePayment)

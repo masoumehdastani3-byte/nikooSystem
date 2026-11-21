@@ -145,7 +145,8 @@ namespace NikooSystem.Controllers
         {
             var def = Kind.Sells ? TenantStore.GetAttributeDef(CompanyCode, attributeId) : null;
             if (def == null) return QuickResult(list);
-            if (value.Contains(",")) return QuickResult(list, error: "مقدار نباید ویرگول (,) داشته باشد.");
+            if (value.IndexOfAny(new[] { ',', '،', ';', '؛' }) >= 0)
+                return QuickResult(list, error: "مقدار نباید ویرگول داشته باشد؛ هر گزینه جداست.");
 
             var options = OptionsOf(def);
             var renaming = !string.IsNullOrEmpty(oldValue);
@@ -289,7 +290,7 @@ namespace NikooSystem.Controllers
         }
 
         private static List<string> OptionsOf(StoreAttributeDef def) =>
-            (def?.Options ?? "").Split(',').Select(o => o.Trim()).Where(o => o.Length > 0).Distinct().ToList();
+            def == null ? new List<string>() : def.OptionItems();
 
         private static int NextSort(IEnumerable<int> sorts) => sorts.DefaultIfEmpty(0).Max() + 1;
 

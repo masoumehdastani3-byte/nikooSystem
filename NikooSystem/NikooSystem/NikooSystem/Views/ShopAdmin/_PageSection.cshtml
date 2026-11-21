@@ -13,11 +13,23 @@
         <span class="ls-icon"><i class="bi @type.Icon"></i></span>
         <div class="ls-name">
             <strong>@type.Name @if (type.IsCustom) { <span class="adm-pill is-on">دلخواه</span> }</strong>
-            <small class="ls-summary" data-hint="@type.Hint">@type.Hint</small>
+            @if (type.Id == "faq")
+            {
+                var faqCount = HomeSections.FaqPairs(Model.Items).Count(f => f[1].Length > 0);
+                <small class="ls-summary" data-hint="@type.Hint" data-count="@faqCount.ToString().ToFaDigits()">@(faqCount == 0 ? "هنوز پرسشی ثبت نشده" : faqCount.ToString().ToFaDigits() + " پرسش در سایت")</small>
+            }
+            else
+            {
+                <small class="ls-summary" data-hint="@type.Hint">@type.Hint</small>
+            }
         </div>
         <div class="ls-actions">
             <button type="button" class="ls-btn" data-move="-1" title="بالاتر"><i class="bi bi-arrow-up"></i></button>
             <button type="button" class="ls-btn" data-move="1" title="پایین‌تر"><i class="bi bi-arrow-down"></i></button>
+            @if (type.Id == "faq")
+            {
+                <a class="ls-btn" href="@Url.Action("Faqs", "ShopAdmin", new { company })" title="ویرایش پرسش‌ها"><i class="bi bi-pencil"></i></a>
+            }
             @if (editable)
             {
                 <button type="button" class="ls-btn" data-edit title="تنظیمات بخش"><i class="bi bi-sliders"></i></button>
@@ -40,7 +52,7 @@
                     <div class="col-md-6">
                         <label class="form-label">عنوان@(type.Id == "banner" ? "" : " (اختیاری)")</label>
                         <input class="form-control" data-field="Title" value="@Model.Title" maxlength="80"
-                               placeholder="@(type.Id == "banner" ? "مثلاً: جشنواره روز دختر" : type.IsCustom ? "خالی = نام برچسب یا نوع کالاها" : "خالی = عنوان پیش‌فرض قالب ظاهری")" />
+                               placeholder="@(type.Id == "banner" ? "مثلاً: جشنواره روز دختر" : type.Id == "faq" ? "خالی = پرسش‌های پرتکرار" : type.IsCustom ? "خالی = نام برچسب یا نوع کالاها" : "خالی = عنوان پیش‌فرض قالب ظاهری")" />
                     </div>
                 }
                 @if (type.IsCustom)
@@ -189,7 +201,14 @@
                                placeholder="@(kind.IsContent ? "خالی = صفحه تماس با ما" : "خالی = صفحه ثبت‌نام مشتری")" />
                     </div>
                 }
-                @if (type.ItemsHint != null)
+                @if (type.Id == "faq")
+                {
+                    <div class="col-12">
+                        <a class="btn-outline-store" href="@Url.Action("Faqs", "ShopAdmin", new { company })"><i class="bi bi-question-circle"></i> ویرایش پرسش‌ها</a>
+                        <div class="form-text">عنوان بالا فقط تیتر این بخش در سایت است. خود پرسش و پاسخ‌ها از منوی «پرسش‌های پرتکرار» اضافه و ویرایش می‌شوند.</div>
+                    </div>
+                }
+                else if (type.ItemsHint != null)
                 {
                     <div class="col-12">
                         <label class="form-label">ردیف‌ها</label>

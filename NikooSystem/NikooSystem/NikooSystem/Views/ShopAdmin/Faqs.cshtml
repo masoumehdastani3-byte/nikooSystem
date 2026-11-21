@@ -1,0 +1,164 @@
+@{
+    Layout = "~/Views/Shared/_ShopAdminLayout.cshtml";
+    ViewBag.Title = "پرسش‌های پرتکرار";
+    var company = (string)ViewBag.CompanyCode;
+    var rows = (List<string[]>)ViewBag.Rows ?? new List<string[]>();
+    var defaults = (List<string[]>)ViewBag.Defaults ?? new List<string[]>();
+    var showDefaults = ViewBag.ShowDefaults == null || (bool)ViewBag.ShowDefaults;
+    var visible = ViewBag.SectionVisible == null || (bool)ViewBag.SectionVisible;
+    var moved = ViewBag.TitleWasQuestion as string;
+}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+    <div>
+        <h2 class="mb-1">پرسش‌های پرتکرار</h2>
+        <p class="text-muted mb-0">سؤال و جواب‌هایی که در صفحه اول سایت، به شکل بازشو، نشان داده می‌شوند.</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <button class="btn-store" type="submit" form="faqForm"><i class="bi bi-check2"></i> ذخیره پرسش‌ها</button>
+        <a class="btn-outline-store" href="@Url.Action("Index", "Shop", new { company })" target="_blank"><i class="bi bi-eye"></i> مشاهده صفحه اول</a>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(moved))
+{
+    <div class="alert alert-warning">این متن را به‌عنوان تیتر بخش نوشته بودید، برای همین در فهرست پرسش‌ها دیده نمی‌شد. پاسخ را بنویسید و ذخیره کنید تا در سایت نمایش داده شود.</div>
+}
+else if (!visible)
+{
+    <div class="alert alert-warning">بخش پرسش‌های پرتکرار در چیدمان صفحه اول خاموش است. با ذخیره، روشن می‌شود.</div>
+}
+
+@using (Html.BeginForm("Faqs", "ShopAdmin", new { company }, FormMethod.Post, new { id = "faqForm" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="panel-card">
+        <div class="faq-list" id="faqList">
+            @foreach (var row in rows)
+            {
+                var missing = row[0].Length > 0 && row[1].Length == 0;
+                <div class="faq-row@(missing ? " is-missing" : "")">
+                    <span class="faq-n"></span>
+                    <div>
+                        <label class="form-label">پرسش</label>
+                        <input class="form-control" name="q" value="@row[0]" maxlength="150" placeholder="مثلاً: هزینه ارسال چقدر است؟" />
+                        <label class="form-label mt-2">پاسخ</label>
+                        <textarea class="form-control" name="a" rows="2" maxlength="220" placeholder="جواب را همین‌جا بنویسید">@row[1]</textarea>
+                        @if (missing)
+                        {
+                            <div class="form-text text-danger">این پرسش پاسخ ندارد و در سایت نشان داده نمی‌شود.</div>
+                        }
+                    </div>
+                    <div class="faq-tools">
+                        <button type="button" class="ls-btn" data-move="-1" title="بالاتر"><i class="bi bi-arrow-up"></i></button>
+                        <button type="button" class="ls-btn" data-move="1" title="پایین‌تر"><i class="bi bi-arrow-down"></i></button>
+                        <button type="button" class="ls-btn is-danger" data-remove title="حذف"><i class="bi bi-trash"></i></button>
+                    </div>
+                </div>
+            }
+        </div>
+        <button type="button" class="btn-outline-store mt-3" id="faqAdd"><i class="bi bi-plus-lg"></i> افزودن پرسش</button>
+        <div class="form-text">حداکثر @HomeSections.MaxItems.ToString().ToFaDigits() پرسش. با ذخیره، همین فهرست در صفحه اول جایگزین پرسش‌های آماده می‌شود.</div>
+    </div>
+}
+
+@if (showDefaults && defaults.Any())
+{
+    <div class="panel-card mt-3">
+        <h5 class="mb-2">الان در سایت</h5>
+        <p class="small text-muted">تا وقتی پرسش خودتان را با پاسخ ذخیره نکنید، این سؤال و جواب‌ها در صفحه اول دیده می‌شوند.</p>
+        <div id="faqDefaults">
+            @foreach (var row in defaults)
+            {
+                <div class="faq-ready" data-q="@row[0]" data-a="@row[1]">
+                    <strong>@row[0]</strong>
+                    <div class="small text-muted mt-1">@row[1]</div>
+                </div>
+            }
+        </div>
+        <button type="button" class="btn-outline-store mt-3" id="faqUseDefaults"><i class="bi bi-pencil"></i> همین پرسش‌ها را ویرایش کنم</button>
+    </div>
+}
+
+<template id="faqRowTpl">
+    <div class="faq-row">
+        <span class="faq-n"></span>
+        <div>
+            <label class="form-label">پرسش</label>
+            <input class="form-control" name="q" value="" maxlength="150" placeholder="مثلاً: هزینه ارسال چقدر است؟" />
+            <label class="form-label mt-2">پاسخ</label>
+            <textarea class="form-control" name="a" rows="2" maxlength="220" placeholder="جواب را همین‌جا بنویسید"></textarea>
+        </div>
+        <div class="faq-tools">
+            <button type="button" class="ls-btn" data-move="-1" title="بالاتر"><i class="bi bi-arrow-up"></i></button>
+            <button type="button" class="ls-btn" data-move="1" title="پایین‌تر"><i class="bi bi-arrow-down"></i></button>
+            <button type="button" class="ls-btn is-danger" data-remove title="حذف"><i class="bi bi-trash"></i></button>
+        </div>
+    </div>
+</template>
+
+@section scripts {
+<script>
+(function () {
+  var list = document.getElementById('faqList');
+  var tpl = document.getElementById('faqRowTpl');
+  var max = @HomeSections.MaxItems;
+
+  function rows() { return Array.prototype.slice.call(list.querySelectorAll('.faq-row')); }
+
+  function renumber() {
+    rows().forEach(function (row, i) {
+      row.querySelector('.faq-n').textContent = String(i + 1);
+      var up = row.querySelector('[data-move="-1"]');
+      var down = row.querySelector('[data-move="1"]');
+      up.disabled = i === 0;
+      down.disabled = i === rows().length - 1;
+    });
+  }
+
+  function addRow(question, answer) {
+    if (rows().length >= max) return;
+    var row = tpl.content.firstElementChild.cloneNode(true);
+    row.querySelector('[name="q"]').value = question || '';
+    row.querySelector('[name="a"]').value = answer || '';
+    list.appendChild(row);
+    renumber();
+    if (!question) row.querySelector('[name="q"]').focus();
+  }
+
+  document.getElementById('faqAdd').addEventListener('click', function () { addRow('', ''); });
+
+  list.addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn || !list.contains(btn)) return;
+    var row = btn.closest('.faq-row');
+    if (btn.hasAttribute('data-remove')) {
+      row.remove();
+      if (!rows().length) addRow('', '');
+      renumber();
+      return;
+    }
+    if (!btn.hasAttribute('data-move')) return;
+    var dir = parseInt(btn.getAttribute('data-move'), 10);
+    var sibling = dir < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if (!sibling) return;
+    if (dir < 0) list.insertBefore(row, sibling);
+    else list.insertBefore(sibling, row);
+    renumber();
+  });
+
+  var useDefaults = document.getElementById('faqUseDefaults');
+  if (useDefaults) {
+    useDefaults.addEventListener('click', function () {
+      list.innerHTML = '';
+      document.querySelectorAll('#faqDefaults .faq-ready').forEach(function (el) {
+        addRow(el.getAttribute('data-q'), el.getAttribute('data-a'));
+      });
+      if (!rows().length) addRow('', '');
+      list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  renumber();
+})();
+</script>
+}

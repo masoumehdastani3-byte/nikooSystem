@@ -852,9 +852,23 @@ namespace NikooSystem.Services
         internal static void SeedDefaults()
         {
             if (NikooDb.Exists(NikooTables.Tenants)) return;
+            AddDemo("GENERAL", "فروشگاه عمومی نیکو", "general", GeneralDemoSettings);
             AddDemo("FASHION", "بوتیک مد نیکو", "fashion");
             AddDemo("GROCERY", "سوپرمارکت آنلاین نیکو", "grocery");
             AddDemo("DIGITAL", "فروشگاه دیجیتال نیکو", "digital");
+        }
+
+        /// <summary>The demo of the general shop, so the online-shop product opens this store rather than the fashion boutique.</summary>
+        internal static void SeedGeneralDemo()
+        {
+            AddDemo("GENERAL", "فروشگاه عمومی نیکو", "general", GeneralDemoSettings);
+        }
+
+        private static void GeneralDemoSettings(StoreSettings settings)
+        {
+            settings.StoreName = "فروشگاه عمومی";
+            settings.Tagline = "فروشگاه عمومی";
+            settings.HeroTitle = "فروشگاه عمومی برای هر نوع کالا";
         }
 
         /// <summary>One demo site for each new kind of site (courses, e-books, news, company), next to the existing shop demos.</summary>
@@ -1008,11 +1022,11 @@ namespace NikooSystem.Services
             }
         }
 
-        private static void AddDemo(string code, string name, string storeType)
+        private static void AddDemo(string code, string name, string storeType, Action<StoreSettings> customize = null)
         {
             if (CompanyCodeExists(code)) return;
             NikooDb.Insert(NikooTables.Tenants, new TenantInfo { CompanyCode = code, Name = name, StoreType = storeType, CustomDomain = "", IsActive = true });
-            SeedNewTenant(code, storeType, null);
+            SeedNewTenant(code, storeType, customize);
         }
 
         /// <summary>انتقال یک‌باره داده‌های قدیمی App_Data (tenants.json و پوشه Tenants) به دیتابیس</summary>

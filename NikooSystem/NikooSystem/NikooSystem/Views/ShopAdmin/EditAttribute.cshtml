@@ -21,18 +21,75 @@
     @Html.AntiForgeryToken()
     @Html.HiddenFor(m => m.Id)
     <div class="panel-card row g-3">
-        <div class="col-md-6"><label class="form-label">نام</label>@Html.TextBoxFor(m => m.Name, new { @class = "form-control" })</div>
         <div class="col-md-6">
-            <label class="form-label">نوع</label>
-            <select class="form-select" name="InputType">
-                <option value="text" @(Model.InputType=="text"?"selected":"")>متن</option>
-                <option value="number" @(Model.InputType=="number"?"selected":"")>عدد</option>
-                <option value="select" @(Model.InputType=="select"?"selected":"")>انتخابی</option>
+            <label class="form-label" for="Name">نام</label>
+            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", placeholder = "مثلاً سایز" })
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="InputType">نوع</label>
+            <select class="form-select" name="InputType" id="InputType">
+                <option value="text" @(Model.InputType == "text" ? "selected" : "")>متن — کادر تایپ آزاد</option>
+                <option value="number" @(Model.InputType == "number" ? "selected" : "")>عدد — کادر عددی</option>
+                <option value="select" @(Model.InputType == "select" ? "selected" : "")>انتخابی — فهرست کشویی</option>
             </select>
         </div>
-        <div class="col-md-8"><label class="form-label">گزینه‌ها (با کاما برای نوع انتخابی)</label>@Html.TextBoxFor(m => m.Options, new { @class = "form-control", placeholder = "S,M,L" })</div>
-        <div class="col-md-4"><label class="form-label">ترتیب</label>@Html.TextBoxFor(m => m.SortOrder, new { @class = "form-control", type = "number" })</div>
-        <div class="col-12">@Html.BoolField("IsFilterable", Model.IsFilterable, "قابل فیلتر در فروشگاه")</div>
+        <div class="col-12" name="Options" id="attrList">
+            <section class="attr-list" aria-labelledby="attrListTitle">
+                <div class="attr-list-head">
+                    <h3 id="attrListTitle">لیست انتخابی</h3>
+                    <p class="attr-list-lead" id="attrListLead"></p>
+                </div>
+                <div class="attr-add">
+                    <label class="visually-hidden" for="attrOptionInput">گزینه جدید</label>
+                    <input class="form-control" id="attrOptionInput" type="text" maxlength="80" autocomplete="off" placeholder="مثلاً کوچک، یا چند گزینه با کاما: کوچک، متوسط، بزرگ" />
+                    <button class="btn-store" id="attrOptionAdd" type="button"><i class="bi bi-plus-lg"></i> افزودن به لیست</button>
+                </div>
+                <p class="attr-list-hint">هر ردیف یک گزینه است. ترتیب ردیف‌ها همان ترتیب فهرست است. چند گزینه را می‌توانید با کاما یک‌جا بنویسید.</p>
+                <div id="attrMultiWrap">
+                    <label class="form-check">
+                        <input class="form-check-input" type="checkbox" name="AllowMultiple" id="attrMulti" value="true" @(Model.AllowMultiple ? "checked" : null) />
+                        <span class="form-check-label">برای هر کالا چند گزینه همزمان انتخاب شود، مثل چند سایز</span>
+                    </label>
+                    <input type="hidden" name="AllowMultiple" value="false" />
+                </div>
+                <p class="attr-error" id="attrOptionError" role="alert"></p>
+                <ul class="attr-rows" id="attrRows"></ul>
+                <p class="attr-empty" id="attrEmpty">هنوز گزینه‌ای اضافه نشده. یک نام بنویسید و «افزودن به لیست» را بزنید.</p>
+                <input type="hidden" name="Options" id="attrOptions" value="@(Model.Options ?? "")" />
+
+                <div class="attr-previews">
+                    <div class="attr-preview">
+                        <div class="attr-preview-title">
+                            <h4>در فرم کالا</h4>
+                            <span class="attr-sample" id="attrSampleFlag" hidden>نمونه</span>
+                        </div>
+                        <p id="attrPreviewFormText"></p>
+                        <label class="form-label" id="attrPreviewLabel" for="attrPreviewSelect">سایز</label>
+                        <select class="form-select" id="attrPreviewSelect" aria-label="پیش‌نمایش فهرست"></select>
+                        <input class="form-control" id="attrPreviewPlain" type="text" disabled="disabled" />
+                        <div class="attr-preview-picks" id="attrPreviewPicks" hidden></div>
+                    </div>
+                    <div class="attr-preview">
+                        <div class="attr-preview-title">
+                            <h4>در صفحه کالا</h4>
+                        </div>
+                        <p id="attrPreviewPageText"></p>
+                        <div class="attr-spec">
+                            <span id="attrSpecName">سایز</span>
+                            <strong id="attrSpecValue">—</strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="SortOrder">ترتیب</label>
+            @Html.TextBoxFor(m => m.SortOrder, new { @class = "form-control", type = "number" })
+            <div class="form-text">عدد کمتر، این خصوصیت را در فرم کالا زودتر نشان می‌دهد.</div>
+        </div>
+        <div class="col-md-8 d-flex align-items-end">
+            @Html.BoolField("IsFilterable", Model.IsFilterable, "قابل فیلتر در فروشگاه")
+        </div>
         <div class="col-12">
             <label class="form-label">اتصال به گروه‌های کالا</label>
             <div class="text-muted small mb-2">اگر هیچ گروهی انتخاب نشود، خصوصیت برای همه گروه‌ها نمایش داده می‌شود.</div>
@@ -57,4 +114,323 @@
             </div>
         </div>
     </div>
+}
+@section scripts {
+<script>
+(function () {
+  var form = document.getElementById('attributeForm');
+  var type = document.getElementById('InputType');
+  var nameInput = document.getElementById('Name');
+  var hidden = document.getElementById('attrOptions');
+  var rows = document.getElementById('attrRows');
+  var empty = document.getElementById('attrEmpty');
+  var addInput = document.getElementById('attrOptionInput');
+  var addBtn = document.getElementById('attrOptionAdd');
+  var error = document.getElementById('attrOptionError');
+  var lead = document.getElementById('attrListLead');
+  var previewSelect = document.getElementById('attrPreviewSelect');
+  var previewPlain = document.getElementById('attrPreviewPlain');
+  var previewLabel = document.getElementById('attrPreviewLabel');
+  var previewFormText = document.getElementById('attrPreviewFormText');
+  var previewPageText = document.getElementById('attrPreviewPageText');
+  var specName = document.getElementById('attrSpecName');
+  var specValue = document.getElementById('attrSpecValue');
+  var sampleFlag = document.getElementById('attrSampleFlag');
+  var multi = document.getElementById('attrMulti');
+  var multiWrap = document.getElementById('attrMultiWrap');
+  var picks = document.getElementById('attrPreviewPicks');
+  var items = parse(hidden.value);
+  var sampleAt = 0;
+  var picked = [];
+  var samples = ['کوچک', 'متوسط', 'بزرگ'];
+
+  function parse(value) {
+    var seen = {};
+    var list = [];
+    String(value || '').split(/[,،;؛\n\r]+/).forEach(function (part) {
+      var text = part.trim();
+      if (!text || seen[text]) return;
+      seen[text] = true;
+      list.push(text);
+    });
+    return list;
+  }
+
+  function fa(n) {
+    return String(n).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
+  }
+
+  function attrName() {
+    var text = (nameInput.value || '').trim();
+    return text || 'سایز';
+  }
+
+  function sync() {
+    hidden.value = items.join(',');
+  }
+
+  function choices() {
+    return type.value === 'select' && items.length ? items : (type.value === 'select' ? samples : []);
+  }
+
+  function usingSample() {
+    return type.value === 'select' && items.length === 0;
+  }
+
+  function many() {
+    return type.value === 'select' && multi.checked;
+  }
+
+  function paintSample() {
+    var label = attrName();
+    previewLabel.textContent = label;
+    previewLabel.htmlFor = many() ? '' : (type.value === 'select' ? 'attrPreviewSelect' : 'attrPreviewPlain');
+    specName.textContent = label;
+    var nodes = rows.querySelectorAll('.attr-row');
+    for (var i = 0; i < nodes.length; i++) {
+      var text = nodes[i].querySelector('.attr-row-name').textContent;
+      nodes[i].classList.toggle('is-sample', many() ? picked.indexOf(text) >= 0 : type.value === 'select' && i === sampleAt);
+    }
+    if (many()) {
+      var list = choices();
+      var ordered = list.filter(function (x) { return picked.indexOf(x) >= 0; });
+      specValue.textContent = ordered.length ? ordered.join('، ') : '—';
+    } else if (type.value === 'select') {
+      var list = choices();
+      if (sampleAt < 0 || sampleAt >= list.length) sampleAt = 0;
+      specValue.textContent = list[sampleAt] || '—';
+    } else if (type.value === 'number') {
+      specValue.textContent = '۵۰۰';
+    } else {
+      specValue.textContent = 'نخی';
+    }
+  }
+
+  function render() {
+    rows.textContent = '';
+    items.forEach(function (text, index) {
+      var li = document.createElement('li');
+      li.className = 'attr-row';
+      li.setAttribute('data-i', String(index));
+
+      var num = document.createElement('span');
+      num.className = 'attr-row-num';
+      num.textContent = fa(index + 1);
+
+      var name = document.createElement('span');
+      name.className = 'attr-row-name';
+      name.textContent = text;
+
+      var actions = document.createElement('span');
+      actions.className = 'attr-row-actions';
+      actions.appendChild(icon('up', 'بالا', 'bi-chevron-up', index === 0));
+      actions.appendChild(icon('down', 'پایین', 'bi-chevron-down', index === items.length - 1));
+      actions.appendChild(icon('remove', 'حذف', 'bi-x-lg', false));
+
+      li.appendChild(num);
+      li.appendChild(name);
+      li.appendChild(actions);
+      rows.appendChild(li);
+    });
+    empty.hidden = items.length > 0;
+    rows.hidden = items.length === 0;
+
+    var selectMode = type.value === 'select';
+    var numberMode = type.value === 'number';
+    var multiOn = many();
+    multiWrap.hidden = !selectMode;
+    previewSelect.hidden = !selectMode || multiOn;
+    previewPlain.hidden = selectMode;
+    picks.hidden = !multiOn;
+    sampleFlag.hidden = selectMode ? !usingSample() : false;
+    if (selectMode && multiOn) {
+      lead.textContent = items.length
+        ? 'برای هر کالا می‌توان چند گزینه را با هم انتخاب کرد. در صفحه کالا همان‌ها کنار هم نمایش داده می‌شوند.'
+        : 'هنوز گزینه‌ای نساخته‌اید. پیش‌نمایش نشان می‌دهد چند گزینه، مثل دو سایز، چطور با هم دیده می‌شوند.';
+      previewFormText.textContent = usingSample()
+        ? 'در فرم کالا گزینه‌ها تیک‌خور هستند. این نمونه دو سایز را با هم انتخاب کرده است.'
+        : 'در فرم کالا هر گزینه‌ای را که این کالا دارد تیک بزنید.';
+      previewPageText.textContent = 'در صفحه کالا گزینه‌های انتخاب‌شده کنار هم می‌آیند.';
+      var list = choices();
+      picked = picked.filter(function (x) { return list.indexOf(x) >= 0; });
+      if (!picked.length && list.length) picked = usingSample() ? list.slice(0, 2) : [list[0]];
+      fillPicks(list);
+    } else if (selectMode) {
+      lead.textContent = items.length
+        ? 'این ردیف‌ها در فرم کالا یک فهرست کشویی می‌سازند. در صفحه کالا فقط گزینه‌ای دیده می‌شود که آنجا انتخاب شده، نه کل لیست.'
+        : 'هنوز گزینه‌ای نساخته‌اید. پیش‌نمایش با نمونهٔ کوچک، متوسط و بزرگ نشان می‌دهد نتیجه چطور دیده می‌شود.';
+      previewFormText.textContent = usingSample()
+        ? 'وقتی گزینه اضافه کنید، به‌جای این نمونه، فهرست خودتان اینجا باز می‌شود.'
+        : 'هنگام ثبت کالا همین فهرست باز می‌شود. یک گزینه را انتخاب کنید تا نمایش صفحه کالا عوض شود.';
+      previewPageText.textContent = 'مشتری کل لیست را نمی‌بیند؛ فقط مقدار انتخاب‌شده کنار نام خصوصیت می‌آید.';
+      fillSelect(choices());
+    } else if (numberMode) {
+      lead.textContent = 'نوع الان «عدد» است. در فرم کالا یک کادر عددی دیده می‌شود و این لیست به کار نمی‌رود. برای فهرست کشویی، نوع را «انتخابی» کنید.';
+      previewFormText.textContent = 'نمونه: اگر ۵۰۰ وارد شود، در صفحه کالا همین عدد دیده می‌شود.';
+      previewPageText.textContent = 'عددی که در فرم کالا وارد شود، در مشخصات صفحه کالا دیده می‌شود.';
+      previewPlain.value = '۵۰۰';
+    } else {
+      lead.textContent = 'نوع الان «متن» است. در فرم کالا یک کادر تایپ آزاد دیده می‌شود و این لیست به کار نمی‌رود. برای فهرست کشویی، نوع را «انتخابی» کنید.';
+      previewFormText.textContent = 'نمونه: اگر «نخی» نوشته شود، در صفحه کالا همین متن دیده می‌شود.';
+      previewPageText.textContent = 'متنی که در فرم کالا نوشته شود، در مشخصات صفحه کالا دیده می‌شود.';
+      previewPlain.value = 'نخی';
+    }
+    paintSample();
+    sync();
+  }
+
+  function fillSelect(list) {
+    var previous = sampleAt;
+    previewSelect.textContent = '';
+    list.forEach(function (text) {
+      var option = document.createElement('option');
+      option.value = text;
+      option.textContent = text;
+      previewSelect.appendChild(option);
+    });
+    if (!list.length) {
+      var missing = document.createElement('option');
+      missing.textContent = 'گزینه‌ای نیست';
+      previewSelect.appendChild(missing);
+      previewSelect.disabled = true;
+      return;
+    }
+    previewSelect.disabled = false;
+    previewSelect.selectedIndex = previous >= 0 && previous < list.length ? previous : 0;
+    sampleAt = previewSelect.selectedIndex;
+  }
+
+  function fillPicks(list) {
+    picks.textContent = '';
+    list.forEach(function (text) {
+      var label = document.createElement('label');
+      label.className = 'tag-check';
+      var input = document.createElement('input');
+      input.type = 'checkbox';
+      input.value = text;
+      input.checked = picked.indexOf(text) >= 0;
+      input.addEventListener('change', function () {
+        var at = picked.indexOf(text);
+        if (input.checked && at < 0) picked.push(text);
+        if (!input.checked && at >= 0) picked.splice(at, 1);
+        paintSample();
+      });
+      var span = document.createElement('span');
+      span.textContent = text;
+      label.appendChild(input);
+      label.appendChild(span);
+      picks.appendChild(label);
+    });
+  }
+
+  function icon(act, label, glyph, disabled) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'attr-icon' + (act === 'remove' ? ' is-remove' : '');
+    button.setAttribute('data-act', act);
+    button.setAttribute('aria-label', label);
+    button.disabled = !!disabled;
+    button.innerHTML = '<i class="bi ' + glyph + '" aria-hidden="true"></i>';
+    return button;
+  }
+
+  function addFromInput() {
+    var parts = parse(addInput.value);
+    if (!parts.length) {
+      error.textContent = 'نام گزینه را بنویسید.';
+      addInput.focus();
+      return;
+    }
+    var added = 0;
+    parts.forEach(function (text) {
+      if (items.indexOf(text) >= 0) return;
+      items.push(text);
+      if (multi.checked) picked.push(text);
+      added++;
+    });
+    if (!added) {
+      error.textContent = 'این گزینه از قبل در لیست هست.';
+      return;
+    }
+    error.textContent = '';
+    addInput.value = '';
+    if (type.value !== 'select') type.value = 'select';
+    sampleAt = items.length - 1;
+    render();
+    addInput.focus();
+  }
+
+  addBtn.addEventListener('click', addFromInput);
+  addInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addFromInput();
+    }
+  });
+  rows.addEventListener('click', function (e) {
+    var button = e.target.closest('button');
+    var row = e.target.closest('.attr-row');
+    if (!row) return;
+    var index = parseInt(row.getAttribute('data-i'), 10);
+    if (!button) {
+      if (many()) {
+        var text = items[index];
+        var at = picked.indexOf(text);
+        if (at >= 0) picked.splice(at, 1); else picked.push(text);
+        render();
+        return;
+      }
+      sampleAt = index;
+      if (type.value === 'select') previewSelect.selectedIndex = index;
+      paintSample();
+      return;
+    }
+    var act = button.getAttribute('data-act');
+    if (act === 'remove') {
+      items.splice(index, 1);
+      if (sampleAt > index) sampleAt--;
+      if (sampleAt >= items.length) sampleAt = Math.max(0, items.length - 1);
+    } else if (act === 'up' && index > 0) {
+      var up = items[index - 1];
+      items[index - 1] = items[index];
+      items[index] = up;
+      if (sampleAt === index) sampleAt = index - 1;
+      else if (sampleAt === index - 1) sampleAt = index;
+    } else if (act === 'down' && index < items.length - 1) {
+      var down = items[index + 1];
+      items[index + 1] = items[index];
+      items[index] = down;
+      if (sampleAt === index) sampleAt = index + 1;
+      else if (sampleAt === index + 1) sampleAt = index;
+    } else return;
+    error.textContent = '';
+    render();
+  });
+  type.addEventListener('change', function () {
+    error.textContent = '';
+    sampleAt = 0;
+    picked = [];
+    render();
+  });
+  multi.addEventListener('change', function () {
+    picked = [];
+    render();
+  });
+  nameInput.addEventListener('input', paintSample);
+  previewSelect.addEventListener('change', function () {
+    sampleAt = previewSelect.selectedIndex;
+    paintSample();
+  });
+  form.addEventListener('submit', function (e) {
+    sync();
+    if (type.value === 'select' && !items.length) {
+      e.preventDefault();
+      error.textContent = 'حداقل یک گزینه اضافه کنید تا فهرست کشویی چیزی برای نمایش داشته باشد.';
+      addInput.focus();
+    }
+  });
+
+  render();
+})();
+</script>
 }

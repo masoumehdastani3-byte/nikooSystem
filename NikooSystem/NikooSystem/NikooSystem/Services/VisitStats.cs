@@ -287,19 +287,38 @@ namespace NikooSystem.Services
 
         // ---- Reports
 
-        /// <summary>The report of one site; <paramref name="companyCode"/> null adds up all the customers' stores.</summary>
+        /// <summary>
+        /// The report of one site. <paramref name="companyCode"/> null adds up the customers' stores
+        /// (the sample sites of the products are <see cref="ProductPanels"/>, not customers).
+        /// </summary>
         public static VisitReport Report(string companyCode, string title = null)
+        {
+            return BuildReport(companyCode == null ? Scope.Customers : Scope.One, companyCode, title);
+        }
+
+        /// <summary>Visits of the sample sites opened from Nikoo's products (the product panels).</summary>
+        public static VisitReport ProductPanels(string title = null)
+        {
+            return BuildReport(Scope.Panels, null, title);
+        }
+
+        private enum Scope { One, Customers, Panels }
+
+        private static VisitReport BuildReport(Scope scope, string companyCode, string title)
         {
             SafeFlush();
             var today = DateTime.Today;
             var thisMonth = TenantStore.PersianMonthStart(today);
             var firstMonth = Shamsi.AddMonths(thisMonth, -11);
+            var parameters = new Row { ["From"] = firstMonth };
+            if (scope == Scope.One) parameters["CompanyCode"] = companyCode ?? MainSite;
+            var scopeSql = ScopeSql(scope, parameters, "D");
 
             var days = NikooDb.Select(
                 "SELECT [Day], SUM([Views]), SUM([Visitors]), SUM([MonthVisitors]) FROM " + NikooDb.Table(NikooTables.SiteVisits.Name)
-                + " WHERE [Day] >= @From AND " + (companyCode == null ? "[CompanyCode] <> ''" : "[CompanyCode] = @CompanyCode")
+                + " WHERE [Day] >= @From AND " + scopeSql
                 + " GROUP BY [Day]",
-                new Row { ["From"] = firstMonth, ["CompanyCode"] = companyCode ?? "" },
+                parameters,
                 r => new SiteVisitDay { Day = r.GetDateTime(0), Views = r.GetInt32(1), Visitors = r.GetInt32(2), MonthVisitors = r.GetInt32(3) })
                 .ToDictionary(d => d.Day.Date);
 
@@ -333,17 +352,42 @@ namespace NikooSystem.Services
             };
         }
 
-        /// <summary>The customers' stores with visits this Persian month, most visited first.</summary>
+        /// <summary>The customers' stores with visits this Persian month, most visited first. Sample product panels are left out.</summary>
         public static List<StoreVisitRow> StoreRanking()
+        {
+            return Rank(Scope.Customers);
+        }
+
+        /// <summary>Each product's sample site, including ones nobody opened this month, most visited first.</summary>
+        public static List<StoreVisitRow> ProductPanelRanking()
+        {
+            var ranked = Rank(Scope.Panels).ToDictionary(s => s.CompanyCode, StringComparer.OrdinalIgnoreCase);
+            var names = TenantStore.GetTenants().ToDictionary(t => t.CompanyCode, t => t.Name, StringComparer.OrdinalIgnoreCase);
+            return TenantStore.DemoCodes
+                .Where(names.ContainsKey)
+                .Select(code => ranked.TryGetValue(code, out var row) ? row : new StoreVisitRow
+                {
+                    CompanyCode = code,
+                    Name = names[code],
+                    IsDemo = true
+                })
+                .OrderByDescending(s => s.MonthViews)
+                .ThenBy(s => s.Name)
+                .ToList();
+        }
+
+        private static List<StoreVisitRow> Rank(Scope scope)
         {
             SafeFlush();
             var today = DateTime.Today;
             var names = TenantStore.GetTenants().ToDictionary(t => t.CompanyCode, t => t.Name, StringComparer.OrdinalIgnoreCase);
+            var parameters = new Row { ["Today"] = today, ["From"] = TenantStore.PersianMonthStart(today) };
+            var scopeSql = ScopeSql(scope, parameters, "R");
             return NikooDb.Select(
                 "SELECT [CompanyCode], SUM(CASE WHEN [Day] = @Today THEN [Views] ELSE 0 END), SUM([Views]), SUM([MonthVisitors]) FROM "
                 + NikooDb.Table(NikooTables.SiteVisits.Name)
-                + " WHERE [CompanyCode] <> '' AND [Day] >= @From GROUP BY [CompanyCode] ORDER BY SUM([Views]) DESC",
-                new Row { ["Today"] = today, ["From"] = TenantStore.PersianMonthStart(today) },
+                + " WHERE [Day] >= @From AND " + scopeSql + " GROUP BY [CompanyCode] ORDER BY SUM([Views]) DESC",
+                parameters,
                 r => new StoreVisitRow
                 {
                     CompanyCode = r.GetString(0),
@@ -361,32 +405,54 @@ namespace NikooSystem.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Customers is every store except Nikoo and the sample product panels; Panels is only those sample sites.
+        /// Demo codes are added to <paramref name="parameters"/> as <paramref name="prefix"/>0, <paramref name="prefix"/>1, …
+        /// </summary>
+        private static string ScopeSql(Scope scope, Row parameters, string prefix)
+        {
+            if (scope == Scope.One) return "[CompanyCode] = @CompanyCode";
+            var codes = TenantStore.DemoCodes.ToList();
+            if (codes.Count == 0) return scope == Scope.Panels ? "1 = 0" : "[CompanyCode] <> ''";
+            var names = new string[codes.Count];
+            for (var i = 0; i < codes.Count; i++)
+            {
+                parameters[prefix + i] = codes[i];
+                names[i] = "@" + prefix + i;
+            }
+            var list = string.Join(", ", names);
+            return (scope == Scope.Panels ? "" : "[CompanyCode] <> '' AND ")
+                + "[CompanyCode] " + (scope == Scope.Panels ? "IN" : "NOT IN") + " (" + list + ")";
+        }
+
         /// <summary>Days back from today for a value of <see cref="IpPeriods"/>; anything else is today only.</summary>
         public static int IpPeriodDays(string period)
         {
             return period != null && IpPeriods.ContainsKey(period) ? int.Parse(period, CultureInfo.InvariantCulture) : 1;
         }
 
-        private static SqlFilter IpFilter(string companyCode, int days, string search)
+        private static SqlFilter IpFilter(string companyCode, int days, string search, bool productPanels)
         {
-            return new SqlFilter()
-                .Eq("CompanyCode", companyCode ?? MainSite)
+            var filter = new SqlFilter()
                 .AtLeast("Day", DateTime.Today.AddDays(1 - days))
                 .Search(search, "Ip", "LastPage", "UserAgent");
+            return productPanels
+                ? filter.In("CompanyCode", TenantStore.DemoCodes)
+                : filter.Eq("CompanyCode", companyCode ?? MainSite);
         }
 
         /// <summary>The IP addresses that visited the site in the last <paramref name="days"/> days, one row per IP and day.</summary>
-        public static PagedList<SiteVisitIp> Ips(string companyCode, GridQuery query, int days)
+        public static PagedList<SiteVisitIp> Ips(string companyCode, GridQuery query, int days, bool productPanels = false)
         {
             SafeFlush();
-            return NikooDb.Page(NikooTables.SiteVisitIps, IpFilter(companyCode, days, query.Q),
+            return NikooDb.Page(NikooTables.SiteVisitIps, IpFilter(companyCode, days, query.Q, productPanels),
                 query.OrderBy(IpSorts, "last", true), query.Page, query.PageSize);
         }
 
         /// <summary>Different IP addresses and their page views in the same rows as <see cref="Ips"/>.</summary>
-        public static VisitCount IpTotals(string companyCode, GridQuery query, int days)
+        public static VisitCount IpTotals(string companyCode, GridQuery query, int days, bool productPanels = false)
         {
-            var filter = IpFilter(companyCode, days, query.Q);
+            var filter = IpFilter(companyCode, days, query.Q, productPanels);
             return NikooDb.Select(
                 "SELECT COUNT(DISTINCT t.[Ip]), ISNULL(SUM(t.[Views]), 0) FROM " + NikooDb.Table(NikooTables.SiteVisitIps.Name) + " t" + filter.Sql,
                 filter.Parameters,

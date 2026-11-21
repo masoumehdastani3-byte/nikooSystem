@@ -82,7 +82,7 @@
                     <p class="small text-muted mb-2">هر مطلب با تیتر، لید، تصویر شاخص، دکمه‌های اشتراک‌گذاری، مطالب مرتبط و نظرات خوانندگان نمایش داده می‌شود.</p>
                     <ul class="small text-muted mb-0">
                         <li>نظر دادن برای هر مطلب از صفحه ویرایش آن روشن یا خاموش می‌شود.</li>
-                        <li>تأیید نظرها پیش از انتشار از «اطلاعات سایت» تنظیم می‌شود.</li>
+                        <li>تأیید نظرها پیش از انتشار از <a href="@Url.Action("StoreComments","ShopAdmin", new { company })">تأیید نظرات</a> تنظیم می‌شود.</li>
                     </ul>
                 </div>
             }
@@ -105,7 +105,7 @@
                     <p class="small text-muted mb-2">مشتری در چهار قدم نوبت می‌گیرد: خدمت، متخصص، روز و ساعت خالی، و مشخصات خودش.</p>
                     <ul class="small text-muted mb-0">
                         <li>ساعت‌های خالی از <a href="@Url.Action("Staff","ShopAdmin", new { company })">ساعت کاری متخصصان</a>، تعطیلی‌ها و نوبت‌های قبلی ساخته می‌شود.</li>
-                        <li>فاصله نوبت‌ها، مهلت لغو و بیعانه از <a href="@Url.Action("Settings","ShopAdmin", new { company })">اطلاعات سایت</a> تنظیم می‌شود.</li>
+                        <li>فاصله نوبت‌ها، مهلت لغو و بیعانه از <a href="@Url.Action("StoreBooking","ShopAdmin", new { company })">تنظیم نوبت‌دهی</a> تنظیم می‌شود.</li>
                     </ul>
                 </div>
             }

@@ -100,9 +100,9 @@ namespace NikooSystem.Controllers
         public ActionResult Login(string company = null)
         {
             ViewBag.Nav = "signup";
-            company = (company ?? "").Trim();
+            company = TenantStore.LastRealCompany(company);
             if (string.IsNullOrEmpty(company))
-                company = (Request.Cookies["nk_last_company"]?.Value ?? "").Trim();
+                company = TenantStore.LastRealCompany(Request.Cookies["nk_last_company"]?.Value);
 
             if (!string.IsNullOrEmpty(company))
             {

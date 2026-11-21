@@ -29,7 +29,7 @@
                     @foreach (var item in Model.Items)
                     {
                         <tr>
-                            <td>@item.Title</td>
+                            <td>@item.Title @if (!string.IsNullOrWhiteSpace(item.Choice)) { <div class="small text-muted">@item.Choice</div> }</td>
                             <td class="small">@(item.IsDigital ? "دیجیتال" : "فیزیکی")</td>
                             <td>@item.UnitPrice.ToToman()</td>
                             <td>@item.Quantity</td>

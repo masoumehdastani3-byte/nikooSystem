@@ -157,6 +157,7 @@ namespace NikooSystem.Controllers
                     .ToList(),
 
                 SiteVisits = VisitStats.Report(VisitStats.MainSite, "بازدید سایت نیکو"),
+                PanelVisits = VisitStats.ProductPanels("بازدید پنل محصولات"),
                 StoreVisits = VisitStats.Report(null, "بازدید سایت‌های مشتریان")
             };
             return View(model);

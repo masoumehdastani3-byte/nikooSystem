@@ -8,10 +8,13 @@
 }
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
     <h2 class="mb-0">سفارش‌ها</h2>
-    @if (kind != null && kind.IsDigital)
-    {
-        <a class="btn-store" href="@Url.Action("GrantAccess","ShopAdmin", new { company })"><i class="bi bi-key"></i> اعطای دسترسی</a>
-    }
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn-store" href="@Url.Action("EditSaleInvoice","ShopAdmin", new { company })"><i class="bi bi-file-earmark-plus"></i> فاکتور فروش</a>
+        @if (kind != null && kind.IsDigital)
+        {
+            <a class="btn-outline-store" href="@Url.Action("GrantAccess","ShopAdmin", new { company })"><i class="bi bi-key"></i> اعطای دسترسی</a>
+        }
+    </div>
 </div>
 <div class="panel-card">
     @Html.GridToolbar("شماره سفارش، نام، موبایل یا کد رهگیری…", true,

@@ -76,6 +76,10 @@
                                         @item.Title
                                     }
                                 </h3>
+                                @if (!string.IsNullOrWhiteSpace(item.Choice))
+                                {
+                                    <div class="small text-muted">@item.Choice</div>
+                                }
                                 @if (digital)
                                 {
                                     <span class="wm-type is-inline"><i class="bi @product.ProductType.TypeIcon()"></i> @product.ProductType.TypeText()</span>
@@ -92,6 +96,7 @@
                                 {
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <input type="hidden" name="choice" value="@item.Choice" />
                                     <div class="cart-qty">
                                         <button type="button" class="cart-qty-btn" data-delta="-1" aria-label="کاهش">−</button>
                                         <input class="cart-qty-input" type="number" name="quantity" value="@item.Quantity" min="0" max="999" />
@@ -106,6 +111,7 @@
                                 {
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <input type="hidden" name="choice" value="@item.Choice" />
                                     <button class="btn-cart-danger" type="submit" title="حذف از سبد">
                                         <i class="bi bi-trash"></i>
                                         <span>حذف</span>

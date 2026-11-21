@@ -3,15 +3,22 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
     ViewBag.Title = "آی‌پی بازدیدکنندگان";
     var store = ViewBag.Store as TenantInfo;
+    var panels = ViewBag.Panels as bool? == true;
+    var who = panels ? "پنل محصولات" : store == null ? "سایت نیکو" : "«" + store.Name + "»";
+    var where = panels ? "نمونه‌سایت محصولات" : store == null ? "سایت نیکو" : "این سایت";
 }
 <link href="@Url.Asset("~/Content/visits.css")" rel="stylesheet" />
 <div class="adm-head">
     <div>
-        <h1>آی‌پی بازدیدکنندگان @(store == null ? "سایت نیکو" : "«" + store.Name + "»")</h1>
-        <p>آی‌پی کسانی که به @(store == null ? "سایت نیکو" : "این سایت") سر زده‌اند، با تعداد صفحه‌ها، ساعت بازدید و مرورگرشان</p>
+        <h1>آی‌پی بازدیدکنندگان @who</h1>
+        <p>آی‌پی کسانی که به @where سر زده‌اند، با تعداد صفحه‌ها، ساعت بازدید و مرورگرشان</p>
     </div>
     <div class="adm-head-actions">
-        @if (store == null)
+        @if (panels)
+        {
+            <a class="btn btn-outline-secondary" href="@Url.Action("Visits","Admin")#panels"><i class="bi bi-arrow-right"></i> آمار بازدید</a>
+        }
+        else if (store == null)
         {
             <a class="btn btn-outline-secondary" href="@Url.Action("Visits","Admin")"><i class="bi bi-arrow-right"></i> آمار بازدید</a>
         }

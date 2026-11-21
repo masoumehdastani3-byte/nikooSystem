@@ -269,6 +269,7 @@ namespace NikooSystem.Services
 
         private static readonly Dictionary<string, string> StoreDemoImages = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
+            { "general", "/Assets/img/portfolio/portfolio-4.jpg" },
             { "fashion", "/Assets/img/products/store-fashion.jpg" },
             { "grocery", "/Assets/img/products/store-grocery.jpg" },
             { "digital", "/Assets/img/products/store-gadget.jpg" },
@@ -846,10 +847,42 @@ namespace NikooSystem.Services
             };
         }
 
+        /// <summary>The catalogue row for the general shop, so «جزئیات و قیمت» on the online shop opens this product.</summary>
+        internal static void ApplyGeneralProduct()
+        {
+            if (GetProducts().Any(p => string.Equals(p.DemoSlug, "general", StringComparison.OrdinalIgnoreCase))) return;
+            var fashion = GetProducts().FirstOrDefault(p => p.DemoSlug == "fashion");
+            AddProduct(new Product
+            {
+                Title = "فروشگاه عمومی",
+                ShortDescription = "فروشگاه برای هر نوع کالا؛ سبد خرید، فروش حضوری، موجودی و درگاه پرداخت",
+                Description = "فروشگاه عمومی با پنل مدیریت، سبد خرید آنلاین، فاکتور فروش حضوری و موجودی یکپارچه. مناسب هر کالایی که دسته پوشاک، سوپرمارکت یا دیجیتال ندارد.",
+                Price = fashion != null && fashion.Price > 0 ? fashion.Price : 15000,
+                ImageUrl = StoreDemoImages["general"],
+                Category = "فروشگاه آنلاین",
+                DemoSlug = "general",
+                IsActive = true,
+                IsFeatured = true
+            });
+        }
+
         private static List<Product> DefaultProducts()
         {
             return new List<Product>
             {
+                new Product
+                {
+                    Id = 6,
+                    Title = "فروشگاه عمومی",
+                    ShortDescription = "فروشگاه برای هر نوع کالا؛ سبد خرید، فروش حضوری، موجودی و درگاه پرداخت",
+                    Description = "فروشگاه عمومی با پنل مدیریت، سبد خرید آنلاین، فاکتور فروش حضوری و موجودی یکپارچه. مناسب هر کالایی که دسته پوشاک، سوپرمارکت یا دیجیتال ندارد.",
+                    Price = 15000,
+                    ImageUrl = StoreDemoImages["general"],
+                    Category = "فروشگاه آنلاین",
+                    DemoSlug = "general",
+                    IsActive = true,
+                    IsFeatured = true
+                },
                 new Product
                 {
                     Id = 1,

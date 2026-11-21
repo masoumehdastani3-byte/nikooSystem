@@ -379,5 +379,98 @@ namespace NikooSystem.Controllers
                 ? Fail("چیدمان ذخیره شد، اما " + ImageErrors(imageErrors), "PageLayout")
                 : Ok("چیدمان صفحات ذخیره شد.", "PageLayout");
         }
+
+        // ---- Frequently asked questions (homepage section)
+
+        [HttpGet]
+        [ForKinds(SiteKinds.Shop, SiteKinds.Digital, SiteKinds.Content, SiteKinds.Repair)]
+        public ActionResult Faqs()
+        {
+            var sec = HomeSections.Resolve(CurrentSettings).FirstOrDefault(s => s.Type == "faq");
+            var rows = HomeSections.FaqPairs(sec == null ? null : sec.Items);
+            var title = sec == null || sec.Title == null ? "" : sec.Title.Trim();
+            if (!rows.Any(pair => pair[1].Length > 0) && title.IndexOf('؟') >= 0
+                && !rows.Any(pair => pair[0] == title))
+            {
+                rows.Insert(0, new[] { title, "" });
+                ViewBag.TitleWasQuestion = title;
+            }
+            if (rows.Count == 0) rows.Add(new[] { "", "" });
+            return FaqView(rows, sec);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ForKinds(SiteKinds.Shop, SiteKinds.Digital, SiteKinds.Content, SiteKinds.Repair)]
+        public ActionResult Faqs(string[] q, string[] a)
+        {
+            var count = Math.Max(q == null ? 0 : q.Length, a == null ? 0 : a.Length);
+            var rows = new List<string[]>();
+            var incomplete = false;
+            for (var i = 0; i < count && rows.Count < HomeSections.MaxItems; i++)
+            {
+                var question = FaqField(q, i, 150);
+                var answer = FaqField(a, i, 220);
+                if (question.Length == 0 && answer.Length == 0) continue;
+                if (question.Length == 0 || answer.Length == 0) incomplete = true;
+                rows.Add(new[] { question, answer });
+            }
+            if (incomplete)
+            {
+                Fail("هر پرسش باید هم سؤال داشته باشد هم پاسخ.");
+                return FaqView(rows.Count == 0 ? new List<string[]> { new[] { "", "" } } : rows, null);
+            }
+
+            var settings = CurrentSettings;
+            var layout = settings.PageLayout ?? new StorePageLayout();
+            var sections = layout.HomeSections ?? new List<StoreHomeSection>();
+            var faq = sections.FirstOrDefault(s => s != null && s.Type == "faq");
+            var turnedOn = false;
+            if (faq == null)
+            {
+                faq = new StoreHomeSection { Id = "faq", Type = "faq", IsVisible = true };
+                sections.Add(faq);
+                turnedOn = rows.Count > 0;
+            }
+            else if (!faq.IsVisible && rows.Count > 0)
+            {
+                faq.IsVisible = true;
+                turnedOn = true;
+            }
+            if (!string.IsNullOrWhiteSpace(faq.Title) && faq.Title.IndexOf('؟') >= 0
+                && rows.Any(pair => pair[0] == faq.Title.Trim()))
+                faq.Title = null;
+            faq.Items = rows.Count == 0 ? null : string.Join("\n", rows.Select(pair => pair[0] + " | " + pair[1]));
+            layout.HomeSections = sections;
+            settings.PageLayout = layout;
+            TenantStore.SaveSettings(settings);
+
+            if (rows.Count == 0)
+                return Ok("فهرست پرسش‌ها خالی شد. تا وقتی پرسش جدید ننویسید، پرسش‌های آماده در سایت نشان داده می‌شود.", "Faqs");
+            return Ok(turnedOn
+                ? "پرسش‌ها ذخیره شد و بخش پرسش‌های پرتکرار در صفحه اول روشن شد."
+                : "پرسش‌ها ذخیره شد و در صفحه اول سایت نمایش داده می‌شود.", "Faqs");
+        }
+
+        private ActionResult FaqView(List<string[]> rows, StoreHomeSection sec)
+        {
+            if (sec == null) sec = HomeSections.Resolve(CurrentSettings).FirstOrDefault(s => s.Type == "faq");
+            var stored = HomeSections.FaqPairs(sec == null ? null : sec.Items);
+            ViewBag.Rows = rows;
+            ViewBag.SectionVisible = sec == null || sec.IsVisible;
+            ViewBag.ShowDefaults = !stored.Any(pair => pair[1].Length > 0);
+            ViewBag.Defaults = Kind.IsContent
+                ? HomeSections.FaqPairs(HomeSections.Type("faq").ItemsSample)
+                : HomeSections.DefaultShopFaq(CurrentSettings, Kind);
+            return View("Faqs");
+        }
+
+        private static string FaqField(string[] values, int index, int max)
+        {
+            var value = values == null || index >= values.Length || values[index] == null ? "" : values[index];
+            value = value.Replace("\r", " ").Replace("\n", " ").Replace("|", " ").Replace("｜", " ").Replace("¦", " ").Trim();
+            while (value.Contains("  ")) value = value.Replace("  ", " ");
+            return value.Length > max ? value.Substring(0, max).Trim() : value;
+        }
     }
 }

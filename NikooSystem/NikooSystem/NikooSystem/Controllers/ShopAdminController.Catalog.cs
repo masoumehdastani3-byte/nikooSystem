@@ -71,6 +71,7 @@ namespace NikooSystem.Controllers
                 try { model.Attributes = JsonConvert.DeserializeObject<List<StoreProductAttribute>>(attrJson) ?? new List<StoreProductAttribute>(); }
                 catch (JsonException) { model.Attributes = model.Attributes ?? new List<StoreProductAttribute>(); }
             }
+            model.Attributes = CleanAttributes(model.Attributes);
             model.Lessons = model.ProductType == StoreProductType.Course
                 ? CleanLessons(lessonsJson, model.Files, existing?.Lessons)
                 : new List<StoreLesson>();
@@ -79,6 +80,30 @@ namespace NikooSystem.Controllers
             TorobWebhookService.NotifyProductChanged(CompanyCode, model);
             var savedNoun = model.IsDigital() ? "«" + model.Title + "»" : Kind.IsMenu ? "آیتم" : "محصول";
             return Ok(savedNoun + " ذخیره شد.", "EditProduct", new { id = model.Id });
+        }
+
+        /// <summary>One value per attribute, or several joined for a multi-select such as sizes. Keeps the option order.</summary>
+        private List<StoreProductAttribute> CleanAttributes(List<StoreProductAttribute> posted)
+        {
+            var defs = TenantStore.GetAttributeDefs(CompanyCode).ToDictionary(d => d.Id);
+            var result = new List<StoreProductAttribute>();
+            foreach (var row in posted ?? new List<StoreProductAttribute>())
+            {
+                if (row == null || !defs.TryGetValue(row.AttributeId, out var def)) continue;
+                string value;
+                if (def.InputType == "select")
+                {
+                    var parts = StoreAttributeDef.SplitStored(row.Value);
+                    if (!def.AllowMultiple) parts = parts.Take(1).ToList();
+                    var order = def.OptionItems();
+                    var ordered = order.Where(parts.Contains).Concat(parts.Where(part => !order.Contains(part))).ToList();
+                    value = ordered.Count == 0 ? null : def.AllowMultiple ? string.Join("، ", ordered) : ordered[0];
+                }
+                else value = string.IsNullOrWhiteSpace(row.Value) ? null : row.Value.Trim();
+                if (string.IsNullOrWhiteSpace(value)) continue;
+                result.Add(new StoreProductAttribute { AttributeId = def.Id, Name = def.Name, Value = value });
+            }
+            return result;
         }
 
         private const int MaxLessons = 500;
@@ -326,6 +351,12 @@ namespace NikooSystem.Controllers
         public ActionResult SaveAttribute(StoreAttributeDef model, int[] categoryIds)
         {
             model.CategoryIds = categoryIds?.ToList() ?? new List<int>();
+            if (model.InputType != "number" && model.InputType != "select") model.InputType = "text";
+            if (model.InputType != "select") model.AllowMultiple = false;
+            var options = model.OptionItems();
+            model.Options = options.Count == 0 ? null : string.Join(",", options);
+            if (model.InputType == "select" && options.Count == 0)
+                return Fail("برای نوع انتخابی حداقل یک گزینه به لیست اضافه کنید.", "EditAttribute", model.Id > 0 ? (object)new { id = model.Id } : null);
             TenantStore.SaveAttributeDef(CompanyCode, model);
             return Ok("خصوصیت ذخیره شد.", "Attributes");
         }

@@ -23,12 +23,7 @@ namespace NikooSystem.Controllers
         public ActionResult Login()
         {
             if (IsShopAdmin) return ToAction("Index");
-            Response.Cookies.Add(new HttpCookie("nk_last_company", CompanyCode ?? "")
-            {
-                Expires = DateTime.Now.AddMonths(6),
-                HttpOnly = true,
-                Path = "/"
-            });
+            RememberCompany();
             return View(new StoreLoginVm());
         }
 
@@ -105,15 +100,33 @@ namespace NikooSystem.Controllers
             return View("Login", new StoreLoginVm { Username = mobile });
         }
 
-        [AllowAnonymous]
-        public ActionResult Logout()
+        /// <summary>Remembers a real store for the main-menu login. Sample sites are left out so that menu does not open a demo.</summary>
+        private void RememberCompany()
         {
+            if (TenantStore.IsDemo(CompanyCode)) return;
             Response.Cookies.Add(new HttpCookie("nk_last_company", CompanyCode ?? "")
             {
                 Expires = DateTime.Now.AddMonths(6),
                 HttpOnly = true,
                 Path = "/"
             });
+        }
+
+        /// <summary>Opens the sample site's admin panel for a visitor of the product page. Real stores stay behind the login.</summary>
+        [HttpGet]
+        [AllowAnonymous]
+        public ActionResult Visit()
+        {
+            if (!TenantStore.IsDemo(CompanyCode) || CurrentSettings == null)
+                return HttpNotFound();
+            SignInOwner(string.IsNullOrWhiteSpace(CurrentSettings.AdminUsername) ? "admin" : CurrentSettings.AdminUsername);
+            return ToAction("Index");
+        }
+
+        [AllowAnonymous]
+        public ActionResult Logout()
+        {
+            RememberCompany();
             IsShopAdmin = false;
             return ToAction("Login");
         }
@@ -724,142 +737,224 @@ namespace NikooSystem.Controllers
 
         private static string ImageErrors(IEnumerable<string> errors) => "این تصاویر ذخیره نشدند — " + string.Join(" | ", errors);
 
-        // ---- Settings
+        // ---- Settings. Each menu opens one section and saves only that section, so the others stay as stored.
 
         [HttpGet]
-        public ActionResult Settings()
+        public ActionResult Settings() => SettingsPage("identity");
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ValidateInput(false)]
+        public ActionResult Settings(StoreSettings model, HttpPostedFileBase logoFile, HttpPostedFileBase heroFile, bool removeLogo = false)
         {
-            ViewBag.StoreUrl = TenantProvisioningService.DefaultStoreUrl(CompanyCode, Request);
-            return View(CurrentSettings);
+            var existing = EditableSettings();
+            existing.StoreName = model.StoreName;
+            existing.Tagline = model.Tagline;
+            existing.About = model.About;
+            existing.Phone = model.Phone;
+            existing.Email = model.Email;
+            existing.Address = model.Address;
+            existing.HeroTitle = model.HeroTitle;
+            existing.HeroSubtitle = model.HeroSubtitle;
+            existing.InstagramUrl = model.InstagramUrl;
+            existing.TelegramUrl = model.TelegramUrl;
+            existing.WhatsAppUrl = model.WhatsAppUrl;
+            existing.LinkedInUrl = model.LinkedInUrl;
+            existing.TwitterUrl = model.TwitterUrl;
+            existing.FacebookUrl = model.FacebookUrl;
+            existing.AparatUrl = model.AparatUrl;
+            existing.YouTubeUrl = model.YouTubeUrl;
+            if (Kind.IsMenu)
+            {
+                existing.OpeningHours = Clip(model.OpeningHours, 120);
+                existing.DailyNote = Clip(model.DailyNote, 300);
+                existing.WifiName = Clip(model.WifiName, 80);
+                existing.WifiPassword = Clip(model.WifiPassword, 80);
+            }
+            existing.LogoUrl = removeLogo ? null : existing.LogoUrl;
+            if (!string.IsNullOrWhiteSpace(model.HeroImageUrl))
+                existing.HeroImageUrl = model.HeroImageUrl;
+
+            var imageError = SaveBrandImage(logoFile, BrandImageKind.Logo, url => existing.LogoUrl = url)
+                ?? SaveBrandImage(heroFile, BrandImageKind.Hero, url => existing.HeroImageUrl = url);
+            if (imageError != null) return Fail(imageError, "Settings");
+            return SaveSettings(existing, "اطلاعات ذخیره شد.", "Settings");
+        }
+
+        [HttpGet]
+        public ActionResult StoreLook() => SettingsPage("look");
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ValidateInput(false)]
+        public ActionResult StoreLook(StoreSettings model)
+        {
+            var existing = EditableSettings();
+            if (!string.IsNullOrWhiteSpace(model.PrimaryColor)) existing.PrimaryColor = model.PrimaryColor;
+            if (!string.IsNullOrWhiteSpace(model.SecondaryColor)) existing.SecondaryColor = model.SecondaryColor;
+            existing.FooterText = model.FooterText;
+            existing.HidePoweredBy = model.HidePoweredBy;
+            existing.LayoutStyle = StoreTemplates.NormalizeFor(model.LayoutStyle, Kind.Id);
+            existing.ImageFit = StoreImageFit.Normalize(model.ImageFit);
+            return SaveSettings(existing, "قالب و رنگ ذخیره شد.", "StoreLook");
+        }
+
+        [HttpGet]
+        public ActionResult StoreSeo() => SettingsPage("seo");
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ValidateInput(false)]
+        public ActionResult StoreSeo(StoreSettings model)
+        {
+            var existing = EditableSettings();
+            existing.SeoTitle = model.SeoTitle;
+            existing.SeoDescription = model.SeoDescription;
+            CleanSeo(existing);
+            var verification = Seo.VerificationCode(model.GoogleVerification);
+            var rejected = !string.IsNullOrWhiteSpace(model.GoogleVerification) && verification == null;
+            if (!rejected) existing.GoogleVerification = verification;
+            TenantStore.SaveSettings(existing);
+            return rejected
+                ? Fail("بقیه ذخیره شد، اما کد تأیید گوگل شناخته نشد؛ تگ meta یا مقدار content آن را از سرچ کنسول کپی کنید.", "StoreSeo")
+                : Ok("سئو صفحه اول ذخیره شد.", "StoreSeo");
+        }
+
+        [HttpGet]
+        public ActionResult StoreShipping()
+        {
+            if (!Kind.IsShop) return ToAction("Settings");
+            return SettingsPage("shipping");
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         [ValidateInput(false)]
-        public ActionResult Settings(StoreSettings model, string newPassword, HttpPostedFileBase logoFile, HttpPostedFileBase heroFile, bool removeLogo = false)
+        public ActionResult StoreShipping(StoreSettings model)
         {
-            var existing = CurrentSettings ?? TenantStore.GetSettings(CompanyCode);
-            model.CompanyCode = CompanyCode;
-            model.LogoUrl = removeLogo ? null : existing?.LogoUrl;
-            model.FaviconUrl = existing?.FaviconUrl;
-            model.OnboardingCompleted = existing?.OnboardingCompleted ?? false;
-            if (string.IsNullOrWhiteSpace(model.HeroImageUrl))
-                model.HeroImageUrl = existing?.HeroImageUrl;
-
-            var imageError = SaveBrandImage(logoFile, BrandImageKind.Logo, url => model.LogoUrl = url)
-                ?? SaveBrandImage(heroFile, BrandImageKind.Hero, url => model.HeroImageUrl = url);
-            if (imageError != null) return Fail(imageError, "Settings");
-
-            if (PanelAccess.IsOwner(CurrentPanelRole))
-            {
-                model.AdminUsername = string.IsNullOrWhiteSpace(model.AdminUsername)
-                    ? (existing?.AdminUsername ?? "admin")
-                    : model.AdminUsername.Trim();
-                model.AdminPasswordHash = string.IsNullOrWhiteSpace(newPassword)
-                    ? (existing?.AdminPasswordHash ?? PasswordHelper.Hash("Admin@123"))
-                    : PasswordHelper.Hash(newPassword);
-            }
-            else
-            {
-                model.AdminUsername = existing?.AdminUsername ?? "admin";
-                model.AdminPasswordHash = existing?.AdminPasswordHash ?? PasswordHelper.Hash("Admin@123");
-            }
-            model.PageLayout = existing?.PageLayout;
-            model.FiscalStartMonth = FiscalPeriod.NormalizeMonth(existing?.FiscalStartMonth ?? 1);
-            model.FiscalLockDates = existing?.FiscalLockDates ?? true;
-            model.ClosedFiscalYears = existing?.ClosedFiscalYears;
-            model.EnableVat = existing?.EnableVat == true;
-            model.VatPercent = existing?.VatPercent ?? 10;
-            model.OwnerDashboardPins = existing?.OwnerDashboardPins;
-            model.EnableTorob = Kind.IsShop && existing?.EnableTorob == true;
-            model.TorobWebhookBearerToken = existing?.TorobWebhookBearerToken;
-            model.PublicStoreBaseUrl = existing?.PublicStoreBaseUrl;
-            model.EnamadHtml = existing?.EnamadHtml;
-            model.EnamadMeta = existing?.EnamadMeta;
-            model.VerifyHomeTitle = existing?.VerifyHomeTitle;
-            model.RootFiles = existing?.RootFiles;
-            model.LayoutStyle = StoreTemplates.NormalizeFor(model.LayoutStyle, Kind.Id);
-            model.ImageFit = StoreImageFit.Normalize(model.ImageFit);
-            KeepSettingsOfOtherKinds(model, existing);
-            model.ShippingCost = Math.Max(0, model.ShippingCost);
-            model.FreeShippingThreshold = Math.Max(0, model.FreeShippingThreshold);
-            model.ShippingMethod = Clip(model.ShippingMethod, 80);
-            if (string.IsNullOrWhiteSpace(model.ShippingMethod)) model.ShippingMethod = "پست پیشتاز";
-            model.ShippingNote = Clip(model.ShippingNote, 500);
-            model.ReturnDays = Math.Max(0, Math.Min(90, model.ReturnDays));
-            model.ReturnPolicy = Clip(model.ReturnPolicy, 1000);
-            model.LowStockThreshold = Math.Max(0, model.LowStockThreshold);
-            CleanSeo(model);
-            var verification = Seo.VerificationCode(model.GoogleVerification);
-            var verificationRejected = !string.IsNullOrWhiteSpace(model.GoogleVerification) && verification == null;
-            model.GoogleVerification = verificationRejected ? existing?.GoogleVerification : verification;
-            TenantStore.SaveSettings(model);
-            if (existing?.ZarinPalMerchantId != model.ZarinPalMerchantId) TenantStore.SyncGatewayBank(CompanyCode, model.ZarinPalMerchantId);
-
-            return verificationRejected
-                ? Fail("سایر تنظیمات ذخیره شد، اما کد تأیید گوگل شناخته نشد؛ تگ meta یا مقدار content آن را از سرچ کنسول کپی کنید.", "Settings")
-                : Ok("تنظیمات ذخیره شد.", "Settings");
+            if (!Kind.IsShop) return ToAction("Settings");
+            var existing = EditableSettings();
+            existing.ShippingCost = Math.Max(0, model.ShippingCost);
+            existing.FreeShippingThreshold = Math.Max(0, model.FreeShippingThreshold);
+            existing.ShippingMethod = Clip(model.ShippingMethod, 80);
+            if (string.IsNullOrWhiteSpace(existing.ShippingMethod)) existing.ShippingMethod = "پست پیشتاز";
+            existing.ShippingNote = Clip(model.ShippingNote, 500);
+            existing.EnableReturns = model.EnableReturns;
+            existing.ReturnDays = Math.Max(0, Math.Min(90, model.ReturnDays));
+            existing.ReturnPolicy = Clip(model.ReturnPolicy, 1000);
+            existing.LowStockThreshold = Math.Max(0, model.LowStockThreshold);
+            return SaveSettings(existing, "ارسال و مرجوعی ذخیره شد.", "StoreShipping");
         }
 
-        /// <summary>The settings form shows only the fields of this kind of site; the others keep their stored values.</summary>
-        private void KeepSettingsOfOtherKinds(StoreSettings model, StoreSettings existing)
+        [HttpGet]
+        public ActionResult StoreComments()
         {
-            if (existing == null) return;
-            if (!Kind.IsShop)
-            {
-                model.ShippingCost = existing.ShippingCost;
-                model.FreeShippingThreshold = existing.FreeShippingThreshold;
-                model.ShippingMethod = existing.ShippingMethod;
-                model.ShippingNote = existing.ShippingNote;
-                model.EnableReturns = existing.EnableReturns;
-                model.ReturnDays = existing.ReturnDays;
-                model.ReturnPolicy = existing.ReturnPolicy;
-                model.LowStockThreshold = existing.LowStockThreshold;
-            }
-            if (!Kind.IsContent) model.ModerateComments = existing.ModerateComments;
-            if (Kind.IsContent)
-            {
-                model.EnablePayment = existing.EnablePayment;
-                model.ZarinPalMerchantId = existing.ZarinPalMerchantId;
-                model.ZarinPalSandbox = existing.ZarinPalSandbox;
-            }
-            if (Kind.Schedules)
-            {
-                model.BookingSlotMinutes = Math.Max(5, Math.Min(120, model.BookingSlotMinutes));
-                model.BookingDaysAhead = Math.Max(1, Math.Min(90, model.BookingDaysAhead));
-                model.BookingMinNoticeMinutes = Math.Max(0, Math.Min(7 * 24 * 60, model.BookingMinNoticeMinutes));
-                model.BookingDepositPercent = Math.Max(0, Math.Min(100, model.BookingDepositPercent));
-                model.BookingCancelHours = Math.Max(0, Math.Min(14 * 24, model.BookingCancelHours));
-                model.SmsBookingReminderHours = Math.Max(0, Math.Min(7 * 24, model.SmsBookingReminderHours));
-                model.BookingNotice = model.BookingNotice?.Trim();
-                if (model.BookingNotice?.Length > 1000) model.BookingNotice = model.BookingNotice.Substring(0, 1000);
-            }
-            else
-            {
-                model.BookingSlotMinutes = existing.BookingSlotMinutes;
-                model.BookingDaysAhead = existing.BookingDaysAhead;
-                model.BookingMinNoticeMinutes = existing.BookingMinNoticeMinutes;
-                model.BookingDepositPercent = existing.BookingDepositPercent;
-                model.BookingCancelHours = existing.BookingCancelHours;
-                model.SmsBookingConfirm = existing.SmsBookingConfirm;
-                model.SmsBookingReminderHours = existing.SmsBookingReminderHours;
-                model.BookingNotice = existing.BookingNotice;
-            }
-            if (Kind.IsMenu)
-            {
-                model.EnablePayment = false;
-                model.OpeningHours = Clip(model.OpeningHours, 120);
-                model.DailyNote = Clip(model.DailyNote, 300);
-                model.WifiName = Clip(model.WifiName, 80);
-                model.WifiPassword = Clip(model.WifiPassword, 80);
-            }
-            else
-            {
-                model.OpeningHours = existing.OpeningHours;
-                model.DailyNote = existing.DailyNote;
-                model.WifiName = existing.WifiName;
-                model.WifiPassword = existing.WifiPassword;
-            }
+            if (!Kind.IsContent) return ToAction("Settings");
+            return SettingsPage("comments");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ValidateInput(false)]
+        public ActionResult StoreComments(StoreSettings model)
+        {
+            if (!Kind.IsContent) return ToAction("Settings");
+            var existing = EditableSettings();
+            existing.ModerateComments = model.ModerateComments;
+            return SaveSettings(existing, "تنظیم نظرات ذخیره شد.", "StoreComments");
+        }
+
+        [HttpGet]
+        public ActionResult StoreBooking()
+        {
+            if (!Kind.Schedules) return ToAction("Settings");
+            return SettingsPage("booking");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ValidateInput(false)]
+        public ActionResult StoreBooking(StoreSettings model)
+        {
+            if (!Kind.Schedules) return ToAction("Settings");
+            var existing = EditableSettings();
+            existing.BookingSlotMinutes = Math.Max(5, Math.Min(120, model.BookingSlotMinutes));
+            existing.BookingDaysAhead = Math.Max(1, Math.Min(90, model.BookingDaysAhead));
+            existing.BookingMinNoticeMinutes = Math.Max(0, Math.Min(7 * 24 * 60, model.BookingMinNoticeMinutes));
+            existing.BookingDepositPercent = Math.Max(0, Math.Min(100, model.BookingDepositPercent));
+            existing.BookingCancelHours = Math.Max(0, Math.Min(14 * 24, model.BookingCancelHours));
+            existing.SmsBookingConfirm = model.SmsBookingConfirm;
+            existing.SmsBookingReminderHours = Math.Max(0, Math.Min(7 * 24, model.SmsBookingReminderHours));
+            existing.BookingNotice = model.BookingNotice?.Trim();
+            if (existing.BookingNotice?.Length > 1000) existing.BookingNotice = existing.BookingNotice.Substring(0, 1000);
+            return SaveSettings(existing, "تنظیم نوبت ذخیره شد.", "StoreBooking");
+        }
+
+        [HttpGet]
+        public ActionResult StorePay()
+        {
+            if (!Kind.TakesPayments) return ToAction("Settings");
+            return SettingsPage("pay");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ValidateInput(false)]
+        public ActionResult StorePay(StoreSettings model)
+        {
+            if (!Kind.TakesPayments) return ToAction("Settings");
+            var existing = EditableSettings();
+            var previousMerchant = existing.ZarinPalMerchantId;
+            existing.ZarinPalMerchantId = model.ZarinPalMerchantId;
+            existing.ZarinPalSandbox = model.ZarinPalSandbox;
+            existing.EnablePayment = model.EnablePayment;
+            TenantStore.SaveSettings(existing);
+            if (previousMerchant != existing.ZarinPalMerchantId) TenantStore.SyncGatewayBank(CompanyCode, existing.ZarinPalMerchantId);
+            return Ok("پرداخت ذخیره شد.", "StorePay");
+        }
+
+        [HttpGet]
+        public ActionResult StoreAccount()
+        {
+            if (!PanelAccess.IsOwner(CurrentPanelRole)) return ToAction("Settings");
+            return SettingsPage("account");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ValidateInput(false)]
+        public ActionResult StoreAccount(StoreSettings model, string newPassword)
+        {
+            if (!PanelAccess.IsOwner(CurrentPanelRole))
+                return Fail("فقط مالک می‌تواند رمز پنل را عوض کند.", "Settings");
+            var existing = EditableSettings();
+            existing.AdminUsername = string.IsNullOrWhiteSpace(model.AdminUsername)
+                ? (existing.AdminUsername ?? "admin")
+                : model.AdminUsername.Trim();
+            var changedPassword = !string.IsNullOrWhiteSpace(newPassword);
+            if (changedPassword) existing.AdminPasswordHash = PasswordHelper.Hash(newPassword);
+            return SaveSettings(existing, changedPassword ? "رمز عبور ذخیره شد." : "نام کاربری ذخیره شد.", "StoreAccount");
+        }
+
+        private ActionResult SettingsPage(string section)
+        {
+            ViewBag.Section = section;
+            ViewBag.StoreUrl = TenantProvisioningService.DefaultStoreUrl(CompanyCode, Request);
+            return View("Settings", CurrentSettings);
+        }
+
+        private StoreSettings EditableSettings()
+        {
+            var existing = CurrentSettings ?? TenantStore.GetSettings(CompanyCode);
+            var copy = existing != null ? existing.Clone() : new StoreSettings();
+            copy.CompanyCode = CompanyCode;
+            return copy;
+        }
+
+        private ActionResult SaveSettings(StoreSettings settings, string message, string action)
+        {
+            TenantStore.SaveSettings(settings);
+            return Ok(message, action);
         }
     }
 }

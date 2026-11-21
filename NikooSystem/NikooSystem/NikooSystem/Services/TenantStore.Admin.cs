@@ -13,14 +13,22 @@ namespace NikooSystem.Services
         /// <summary>The sample sites linked from the main site; they cannot be deleted from the panel.</summary>
         public static readonly IReadOnlyCollection<string> DemoCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            "FASHION", "GROCERY", "DIGITAL", "ACADEMY", "BOOKS", "NEWS", "COMPANY", "CLINIC", "SALON", "CONSULT", "CLUB", "SCHOOL", "CAFE", "REPAIR"
+            "GENERAL", "FASHION", "GROCERY", "DIGITAL", "ACADEMY", "BOOKS", "NEWS", "COMPANY", "CLINIC", "SALON", "CONSULT", "CLUB", "SCHOOL", "CAFE", "REPAIR"
         };
 
         public static bool IsDemo(string companyCode) => companyCode != null && DemoCodes.Contains(companyCode);
 
+        /// <summary>The last store the owner signed into. Sample sites are ignored so the main-menu login does not open a demo.</summary>
+        public static string LastRealCompany(string companyCode)
+        {
+            companyCode = (companyCode ?? "").Trim();
+            return string.IsNullOrEmpty(companyCode) || IsDemo(companyCode) ? null : companyCode;
+        }
+
         /// <summary>Store type (a product's DemoSlug) → the demo site that shows it.</summary>
         public static readonly IReadOnlyDictionary<string, string> DemoBySlug = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
+            { "general", "GENERAL" },
             { "fashion", "FASHION" },
             { "grocery", "GROCERY" },
             { "digital", "DIGITAL" },

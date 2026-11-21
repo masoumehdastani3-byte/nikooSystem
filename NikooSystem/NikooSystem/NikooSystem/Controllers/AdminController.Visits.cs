@@ -7,8 +7,8 @@ using NikooSystem.Services;
 namespace NikooSystem.Controllers
 {
     /// <summary>
-    /// «آمار بازدید»: visits of Nikoo's own site, of all the customers' sites together and the stores ranked by visits;
-    /// <c>?site=CODE</c> shows the report of one store.
+    /// «آمار بازدید»: visits of Nikoo's own site, of the sample product panels, of all the customers' sites together
+    /// and the stores ranked by visits; <c>?site=CODE</c> shows the report of one store.
     /// </summary>
     public partial class AdminController
     {
@@ -24,6 +24,8 @@ namespace NikooSystem.Controllers
             }
 
             ViewBag.SiteVisits = VisitStats.Report(VisitStats.MainSite);
+            ViewBag.PanelVisits = VisitStats.ProductPanels();
+            ViewBag.PanelRanking = VisitStats.ProductPanelRanking();
             ViewBag.StoreVisits = VisitStats.Report(null);
             return View(query.Slice(VisitStats.StoreRanking(),
                 s => s.Name + " " + s.CompanyCode,
@@ -36,12 +38,16 @@ namespace NikooSystem.Controllers
                 }, "month", true));
         }
 
-        /// <summary>The IP addresses that visited Nikoo's site, or the store <c>?site=CODE</c>.</summary>
+        /// <summary>The IP addresses that visited Nikoo's site, the product panels (<c>?panels=1</c>), or the store <c>?site=CODE</c>.</summary>
         [HttpGet]
-        public ActionResult VisitIps(GridQuery query, string site = null, string period = null)
+        public ActionResult VisitIps(GridQuery query, string site = null, string period = null, bool panels = false)
         {
             var code = VisitStats.MainSite;
-            if (!string.IsNullOrWhiteSpace(site))
+            if (panels)
+            {
+                ViewBag.Panels = true;
+            }
+            else if (!string.IsNullOrWhiteSpace(site))
             {
                 var tenant = TenantStore.GetTenant(site.Trim());
                 if (tenant == null) return HttpNotFound();
@@ -50,8 +56,8 @@ namespace NikooSystem.Controllers
             }
 
             var days = VisitStats.IpPeriodDays(period);
-            var ips = VisitStats.Ips(code, query, days);
-            ViewBag.IpTotals = VisitStats.IpTotals(code, query, days);
+            var ips = VisitStats.Ips(code, query, days, panels);
+            ViewBag.IpTotals = VisitStats.IpTotals(code, query, days, panels);
             return View(ips);
         }
     }

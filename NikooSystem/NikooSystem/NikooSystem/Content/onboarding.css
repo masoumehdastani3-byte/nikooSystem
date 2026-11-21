@@ -277,25 +277,132 @@
 /* ویزارد داخل پنل */
 .ob-stepper { display: flex; gap: .5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
 .ob-stepper a {
-    flex: 1 1 120px;
-    display: flex; align-items: center; gap: .5rem;
-    padding: .6rem .75rem;
+    flex: 1 1 140px;
+    display: flex; align-items: center; gap: .55rem;
+    min-width: 0;
+    padding: .65rem .8rem;
     border-radius: 12px;
     background: #fff;
     border: 1px solid #e5e7eb;
     color: #6b7280;
     text-decoration: none;
     font-size: .85rem;
+    line-height: 1.45;
 }
 .ob-stepper a .num {
     width: 26px; height: 26px; border-radius: 50%;
     display: inline-flex; align-items: center; justify-content: center;
+    flex: none;
     background: #e5e7eb; color: #374151; font-weight: 700; font-size: .8rem;
+    font-family: Tahoma, sans-serif;
 }
+.ob-stepper a.done { color: #166534; }
 .ob-stepper a.done .num { background: #16a34a; color: #fff; }
-.ob-stepper a.current { border-color: #4154f1; color: #111827; font-weight: 700; }
-.ob-stepper a.current .num { background: #4154f1; color: #fff; }
-.ob-actions { display: flex; justify-content: space-between; align-items: center; gap: .75rem; margin-top: 1.5rem; flex-wrap: wrap; }
+.ob-stepper a.current {
+    border-color: var(--store-primary, #1b4332);
+    background: color-mix(in srgb, var(--store-primary, #1b4332) 7%, #fff);
+    color: var(--store-primary, #1b4332);
+    font-weight: 800;
+}
+.ob-stepper a.current .num { background: var(--store-primary, #1b4332); color: #fff; }
+.ob-title { margin: 0 0 .35rem; font-weight: 800; color: #0f172a; }
+.ob-lead { color: #64748b; font-size: .9rem; line-height: 1.9; margin-bottom: 1rem; }
+.ob-guide {
+    list-style: none;
+    margin: 0 0 1.15rem;
+    padding: 0;
+    display: grid;
+    gap: .5rem;
+    counter-reset: ob-guide;
+}
+.ob-guide li {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+    margin: 0;
+    padding: .7rem .85rem;
+    background: #f8fafc;
+    border: 1px solid #e6ebf1;
+    border-radius: 12px;
+    color: #334155;
+    line-height: 1.85;
+}
+.ob-guide li::before {
+    counter-increment: ob-guide;
+    content: counter(ob-guide);
+    flex: none;
+    width: 1.65rem;
+    height: 1.65rem;
+    margin-top: .15rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--store-primary, #1b4332) 12%, #fff);
+    color: var(--store-primary, #1b4332);
+    font-weight: 800;
+    font-size: .8rem;
+    font-family: Tahoma, sans-serif;
+    line-height: 1;
+}
+.ob-guide a {
+    color: var(--store-primary, #1b4332);
+    font-weight: 800;
+    text-decoration: none;
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+.ob-guide a:hover { text-decoration: underline; }
+.ob-fields { align-items: start; }
+.ob-merchant-field { max-width: 34rem; }
+.ob-merchant {
+    direction: ltr;
+    text-align: left;
+    width: 100%;
+    font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    letter-spacing: 0;
+    font-variant-ligatures: none;
+}
+.ob-merchant::placeholder { color: #94a3b8; opacity: 1; }
+.ob-note {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+    margin-top: 1rem;
+    padding: .85rem 1rem;
+    border: 1px solid #dbe7f5;
+    border-radius: 12px;
+    background: #f4f8fd;
+    color: #334155;
+    line-height: 1.9;
+    font-size: .88rem;
+}
+.ob-note > i {
+    flex: none;
+    margin-top: .2rem;
+    color: #0369a1;
+    font-size: 1.1rem;
+    line-height: 1;
+}
+.ob-note p, .ob-note div { margin: 0; }
+.ob-actions { display: flex; justify-content: space-between; align-items: center; gap: .75rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #e8ece8; flex-wrap: wrap; }
+.ob-actions > a:not(.btn):not(.btn-store) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: #334155;
+    font-weight: 700;
+    text-decoration: none;
+}
+.ob-actions > a:not(.btn):not(.btn-store):hover { color: var(--store-primary, #1b4332); }
+.ob-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: .55rem 1rem;
+    border-radius: 12px;
+    font-weight: 700;
+}
 .ob-preview-img { max-height: 90px; max-width: 220px; border-radius: 10px; border: 1px solid #e5e7eb; padding: .35rem; background: #fafafa; }
 .ob-dns { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 1rem; font-size: .88rem; }
 .ob-dns code { direction: ltr; display: inline-block; }

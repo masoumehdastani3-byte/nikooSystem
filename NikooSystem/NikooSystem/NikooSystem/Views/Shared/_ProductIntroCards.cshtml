@@ -13,7 +13,11 @@
         if (image.StartsWith("/")) { image = "~" + image; }
         var product = catalog == null || p.Types == null
             ? null
-            : catalog.Where(item => p.Types.Contains(item.DemoSlug)).OrderByDescending(item => item.IsFeatured).ThenBy(item => item.Id).FirstOrDefault();
+            : catalog.Where(item => p.Types.Contains(item.DemoSlug))
+                .OrderByDescending(item => string.Equals(item.DemoSlug, p.MainType, StringComparison.OrdinalIgnoreCase))
+                .ThenByDescending(item => item.IsFeatured)
+                .ThenBy(item => item.Id)
+                .FirstOrDefault();
         var href = product != null
             ? Url.Action("Details", "Products", new { id = product.Id })
             : Url.RouteUrl("Solution", new { slug = p.Slug });

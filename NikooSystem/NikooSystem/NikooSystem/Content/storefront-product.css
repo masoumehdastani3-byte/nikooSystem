@@ -450,6 +450,36 @@ body.pg-lock { overflow: hidden; }
 .pd-stock.is-ok { color: #15803d; }
 .pd-stock.is-low { color: #c2410c; }
 .pd-stock.is-out { color: #b91c1c; }
+.pd-choices { display: flex; flex-direction: column; gap: .85rem; margin: 0 0 1rem; }
+.pd-choice-name { font-size: .84rem; font-weight: 800; margin-bottom: .45rem; }
+.pd-choice-opts { display: flex; flex-wrap: wrap; gap: .4rem; }
+.pd-choice-opts label,
+.pd-choice-opts .pd-opt {
+  position: relative;
+  border: 1px solid var(--store-border);
+  border-radius: 999px;
+  padding: .4rem .85rem;
+  font-weight: 800;
+  font-size: .92rem;
+  cursor: pointer;
+  background: #fff;
+  line-height: 1.4;
+}
+.pd-choice-opts input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.pd-choice-opts label.is-on,
+.pd-choice-opts .pd-opt.is-on {
+  border-color: var(--store-primary);
+  background: var(--store-primary);
+  color: #fff;
+}
+.pd-choice.is-missing .pd-choice-name { color: #b91c1c; }
+.pd-choice.is-missing .pd-choice-opts label { border-color: #f5c2c7; }
 .pd-buy-form { display: flex; gap: .6rem; align-items: stretch; }
 .pd-qty {
   display: flex;

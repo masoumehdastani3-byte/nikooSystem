@@ -173,6 +173,8 @@ namespace NikooSystem.Services.Data
                         SiteContentStore.ApplyFourTemplateFaqs();
                     });
                     NikooSchema.RunOnce("site-matched-product-images", SiteStore.ApplyMatchedProductImages);
+                    NikooSchema.RunOnce("seed-general-demo", TenantStore.SeedGeneralDemo);
+                    NikooSchema.RunOnce("site-general-product", SiteStore.ApplyGeneralProduct);
                     TutorialService.ApplySeed();
                     _initialized = true;
                 }

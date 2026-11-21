@@ -5,7 +5,7 @@
     var company = (string)ViewBag.CompanyCode;
     var orderCounts = (Dictionary<int, int>)ViewBag.OrderCounts;
     var kind = (SiteKindInfo)ViewBag.Kind;
-    var cols = kind != null && kind.IsDigital ? 6 : 5;
+    var cols = 6;
 }
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
     <h2 class="mb-0">@(kind != null && kind.IsDigital ? "دانشجویان و خریداران" : "مشتریان")</h2>
@@ -25,10 +25,7 @@
                     <th>ایمیل</th>
                     <th>سفارش‌ها</th>
                     @Html.SortHeader("created", "تاریخ عضویت")
-                    @if (kind != null && kind.IsDigital)
-                    {
-                        <th></th>
-                    }
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
@@ -50,12 +47,17 @@
                             }
                         </td>
                         <td class="small text-muted">@c.CreatedAt.ToShamsi()</td>
-                        @if (kind != null && kind.IsDigital)
-                        {
-                            <td class="row-actions">
+                        <td class="row-actions">
+                            <button type="button" class="icon-btn" title="تغییر رمز و پیامک" aria-label="تغییر رمز و پیامک"
+                                    data-bs-toggle="modal" data-bs-target="#custPassModal"
+                                    data-id="@c.Id" data-name="@c.FullName" data-mobile="@c.Mobile">
+                                <i class="bi bi-shield-lock"></i>
+                            </button>
+                            @if (kind != null && kind.IsDigital)
+                            {
                                 @Html.IconLink(Url.Action("GrantAccess", "ShopAdmin", new { company, name = c.FullName, mobile = c.Mobile }), "bi-key", "اعطای دسترسی", "is-view")
-                            </td>
-                        }
+                            }
+                        </td>
                     </tr>
                 }
                 @if (Model.Count == 0)
@@ -67,3 +69,44 @@
     </div>
     @Html.Pager(Model)
 </div>
+
+<div class="modal fade" id="custPassModal" tabindex="-1" aria-labelledby="custPassTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        @using (Html.BeginForm("ResetCustomerPassword", "ShopAdmin", new { company }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="custPassId" value="" />
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="custPassTitle">رمز ورود <span id="custPassName"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted">رمز فعلی از کار می‌افتد. رمز جدید به <b dir="ltr" id="custPassMobile"></b> پیامک می‌شود و هزینه از اعتبار پیامک همین سایت کم می‌شود.</p>
+                    <label class="form-label" for="custPassNew">رمز جدید</label>
+                    <input class="form-control" id="custPassNew" name="newPassword" maxlength="40" autocomplete="off" dir="ltr" placeholder="خالی بماند تا یک رمز تصادفی ساخته شود" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline-store" data-bs-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn-store">ذخیره و پیامک</button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+@section scripts {
+<script>
+(function () {
+    var modal = document.getElementById('custPassModal');
+    if (!modal) return;
+    modal.addEventListener('show.bs.modal', function (e) {
+        var button = e.relatedTarget;
+        if (!button) return;
+        document.getElementById('custPassId').value = button.getAttribute('data-id') || '';
+        document.getElementById('custPassName').textContent = button.getAttribute('data-name') || '';
+        document.getElementById('custPassMobile').textContent = button.getAttribute('data-mobile') || '';
+        document.getElementById('custPassNew').value = '';
+    });
+})();
+</script>
+}

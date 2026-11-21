@@ -39,7 +39,7 @@
                     @mark(ownTexts || hasAbout)
                     <strong>عنوان و توضیح صفحه اول:</strong>
                     @(ownTexts ? "متن اختصاصی نوشته‌اید." : hasAbout ? "خودکار از شعار و متن «درباره» ساخته می‌شود؛ بهتر است متن اختصاصی بنویسید." : "متن «درباره» و شعار خالی است؛ یکی را در تنظیمات پر کنید.")
-                    <a href="@Url.Action("Settings","ShopAdmin", new { company })">ویرایش</a>
+                    <a href="@Url.Action("StoreSeo","ShopAdmin", new { company })">ویرایش</a>
                 </li>
                 <li class="mb-2">
                     @mark(hasDomain)
@@ -90,7 +90,7 @@
                     <code dir="ltr" class="d-block mt-1">@ViewBag.Home</code>
                 </li>
                 <li class="mb-2">روش تأیید <b>HTML tag</b> را انتخاب کنید، تگ <code dir="ltr">&lt;meta name="google-site-verification" …&gt;</code> را کپی کنید و در
-                    <a href="@Url.Action("Settings","ShopAdmin", new { company })">تنظیمات</a>، کادر «کد تأیید گوگل سرچ کنسول» بچسبانید و ذخیره کنید. سپس در سرچ کنسول «Verify» را بزنید.</li>
+                    <a href="@Url.Action("StoreSeo","ShopAdmin", new { company })">سئو صفحه اول</a>، کادر «کد تأیید گوگل سرچ کنسول» بچسبانید و ذخیره کنید. سپس در سرچ کنسول «Verify» را بزنید.</li>
                 <li class="mb-2">در سرچ کنسول از منوی <b>Sitemaps</b> این آدرس را ثبت کنید:
                     <code dir="ltr" class="d-block mt-1">@ViewBag.Sitemap</code>
                 </li>

@@ -29,9 +29,19 @@
                     <tr>
                         <td>
                             @a.Name
-                            @if (a.InputType == "select" && !string.IsNullOrEmpty(a.Options)) { <div class="small text-muted">@a.Options</div> }
+                            @if (a.InputType == "select" && a.OptionItems().Count == 0)
+                            {
+                                <div class="small text-danger">لیست انتخابی خالی است</div>
+                            }
+                            else if (a.InputType == "select")
+                            {
+                                <div class="small text-muted">@a.OptionItems().Count.ToFa() گزینه: @string.Join("، ", a.OptionItems())</div>
+                            }
                         </td>
-                        <td>@(inputTypes.ContainsKey(a.InputType ?? "") ? inputTypes[a.InputType] : a.InputType)</td>
+                        <td>
+                            @(inputTypes.ContainsKey(a.InputType ?? "") ? inputTypes[a.InputType] : a.InputType)
+                            @if (a.AllowMultiple) { <div class="small text-muted">چند گزینه برای هر کالا</div> }
+                        </td>
                         <td class="small">@linked</td>
                         <td>@(a.IsFilterable ? "بله" : "خیر")</td>
                         <td>@a.SortOrder</td>

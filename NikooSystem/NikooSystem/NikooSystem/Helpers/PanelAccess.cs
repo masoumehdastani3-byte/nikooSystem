@@ -15,7 +15,7 @@ namespace NikooSystem.Helpers
 
         private static readonly HashSet<string> OwnerOnly = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            "PanelUsers", "EditPanelUser", "DeletePanelUser"
+            "PanelUsers", "EditPanelUser", "DeletePanelUser", "StoreAccount"
         };
 
         private static readonly HashSet<string> Cashier = new HashSet<string>(StringComparer.OrdinalIgnoreCase)

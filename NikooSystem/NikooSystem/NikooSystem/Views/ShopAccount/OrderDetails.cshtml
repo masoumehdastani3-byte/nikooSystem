@@ -16,11 +16,12 @@
         var start = Model.PaidAt ?? Model.CreatedAt;
         withinDeadline = DateTime.Now.Date <= start.Date.AddDays(settings.ReturnDays);
     }
-    var returnableItems = Model.Items.Where(i => !i.IsDigital).Select(item =>
+    var returnableItems = Model.Items.Where(i => !i.IsDigital).GroupBy(i => i.ProductId).Select(group =>
     {
         int done;
-        returnedQty.TryGetValue(item.ProductId, out done);
-        return new { Item = item, Left = item.Quantity - done };
+        returnedQty.TryGetValue(group.Key, out done);
+        var picked = string.Join(" / ", group.Select(i => i.Choice).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct());
+        return new { Item = group.First(), Choice = picked, Left = group.Sum(i => i.Quantity) - done };
     }).Where(x => x.Left > 0).ToList();
     var canReturn = returnsEnabled && hasPhysical && StoreOrder.Fulfilled.Contains(Model.Status)
         && pending == null && withinDeadline && returnableItems.Count > 0;
@@ -41,7 +42,7 @@
                     @foreach (var item in Model.Items)
                     {
                         <tr>
-                            <td>@item.Title @if (item.IsDigital) { <i class="bi bi-cloud-arrow-down text-muted" title="دیجیتال"></i> }</td>
+                            <td>@item.Title @if (item.IsDigital) { <i class="bi bi-cloud-arrow-down text-muted" title="دیجیتال"></i> } @if (!string.IsNullOrWhiteSpace(item.Choice)) { <div class="small text-muted">@item.Choice</div> }</td>
                             <td>@item.Quantity.ToFa()</td>
                             <td>@((item.UnitPrice * item.Quantity).ToToman())</td>
                         </tr>
@@ -115,7 +116,7 @@
                         <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                             <div>
                                 <input type="hidden" name="productId" value="@row.Item.ProductId" />
-                                <strong>@row.Item.Title</strong>
+                                <strong>@ProductChoices.WithChoice(row.Item.Title, string.IsNullOrWhiteSpace(row.Choice) ? row.Item.Choice : row.Choice)</strong>
                                 <div class="small text-muted">تا @row.Left.ToFa() عدد</div>
                             </div>
                             <input class="form-control" style="max-width:5rem" type="number" min="0" max="@row.Left" name="quantity" value="@row.Left" dir="ltr" />

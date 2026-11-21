@@ -240,9 +240,9 @@
         break;
 
     case "faq":
-        var faqs = HomeSections.ItemsOf(sec.Items, 2).Where(f => f[1].Length > 0).ToList();
+        var faqs = HomeSections.FaqPairs(sec.Items).Where(f => f[1].Length > 0).ToList();
         if (!faqs.Any() && !kind.IsContent) { faqs = HomeSections.DefaultShopFaq(settings, kind); }
-        if (!faqs.Any()) { faqs = HomeSections.ItemsOf(HomeSections.Type("faq").ItemsSample, 2).Where(f => f[1].Length > 0).ToList(); }
+        if (!faqs.Any()) { faqs = HomeSections.FaqPairs(HomeSections.Type("faq").ItemsSample).Where(f => f[1].Length > 0).ToList(); }
         if (faqs.Any())
         {
             Html.Seo().Schemas.Add(SeoPages.Faq(faqs.Select(f => new SiteFaq { Question = f[0], Answer = f[1] })));

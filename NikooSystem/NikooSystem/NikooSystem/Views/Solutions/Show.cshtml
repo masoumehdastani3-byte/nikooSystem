@@ -12,11 +12,18 @@
     var products = ViewBag.Products as List<Product> ?? new List<Product>();
     var posts = ViewBag.Posts as List<SitePost> ?? new List<SitePost>();
     var types = (Model.Types ?? new string[0]).Select(StoreTypes.Get).ToList();
-    var demoType = types.FirstOrDefault(t => TenantStore.DemoBySlug.ContainsKey(t.Id));
+    var demoType = types.FirstOrDefault(t => t.Id == Model.MainType && TenantStore.DemoBySlug.ContainsKey(t.Id))
+        ?? types.FirstOrDefault(t => TenantStore.DemoBySlug.ContainsKey(t.Id));
     var trialDays = TenantProvisioningService.TrialDays.ToFa();
     var signupUrl = Url.Action("Index", "Signup", new { type = Model.MainType });
-    var detailProduct = products.FirstOrDefault(p => p.DemoSlug == Model.MainType) ?? plan ?? products.FirstOrDefault();
+    var detailProduct = products.FirstOrDefault(p => string.Equals(p.DemoSlug, Model.MainType, StringComparison.OrdinalIgnoreCase));
     var detailUrl = detailProduct == null ? null : Url.Action("Details", "Products", new { id = detailProduct.Id });
+    string demoCompany = null;
+    if (demoType != null)
+    {
+        TenantStore.DemoBySlug.TryGetValue(demoType.Id, out demoCompany);
+    }
+    var adminUrl = demoCompany == null ? null : Url.Action("Visit", "ShopAdmin", new { company = demoCompany });
     var showcases = new List<TemplateShowcase>();
     if (kind != null && demoType != null)
     {
@@ -59,6 +66,10 @@
                         if (demoType != null)
                         {
                             <a class="lf-btn lf-btn-ghost" href="@Url.Action("Index","Demo", new { slug = demoType.Id })" target="_blank" rel="noopener"><i class="bi bi-eye"></i> مشاهده نمونه سایت آماده</a>
+                        }
+                        if (adminUrl != null)
+                        {
+                            <a class="lf-btn lf-btn-ghost" href="@adminUrl" target="_blank" rel="noopener"><i class="bi bi-gear"></i> بازدید از پنل ادمین</a>
                         }
                         if (detailUrl != null)
                         {
@@ -134,7 +145,10 @@
                         <div class="lf-land-type-actions">
                             @if (TenantStore.DemoBySlug.ContainsKey(type.Id))
                             {
+                                string typeCompany;
+                                TenantStore.DemoBySlug.TryGetValue(type.Id, out typeCompany);
                                 <a class="btn btn-sm btn-outline-shop" href="@Url.Action("Index","Demo", new { slug = type.Id })" target="_blank" rel="noopener"><i class="bi bi-eye"></i> نمونه سایت</a>
+                                <a class="btn btn-sm btn-outline-shop" href="@Url.Action("Visit","ShopAdmin", new { company = typeCompany })" target="_blank" rel="noopener"><i class="bi bi-gear"></i> پنل ادمین</a>
                             }
                             <a class="btn btn-sm btn-primary-shop" href="@Url.Action("Index","Signup", new { type = type.Id })"><i class="bi bi-rocket-takeoff"></i> ساخت رایگان</a>
                         </div>

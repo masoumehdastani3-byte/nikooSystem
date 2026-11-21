@@ -356,6 +356,22 @@ namespace NikooSystem.Models.Store
         public string InputType { get; set; } = "text"; // text | number | select
         public string Options { get; set; } // comma-separated for select
         public bool IsFilterable { get; set; }
+        /// <summary>A select attribute can store several choices on one product, such as more than one size.</summary>
+        public bool AllowMultiple { get; set; }
+
+        /// <summary>Pieces of a stored list, split on Persian or Latin commas.</summary>
+        public static List<string> SplitStored(string value)
+        {
+            return (value ?? "")
+                .Split(new[] { ',', '،', ';', '؛', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(item => item.Trim())
+                .Where(item => item.Length > 0)
+                .Distinct()
+                .ToList();
+        }
+
+        /// <summary>Select choices, split on Persian or Latin commas so a typed list becomes separate options.</summary>
+        public List<string> OptionItems() => SplitStored(Options);
         public int SortOrder { get; set; }
         /// <summary>گروه‌های کالایی که این خصوصیت به آن‌ها وصل است؛ خالی = همه گروه‌ها</summary>
         public List<int> CategoryIds { get; set; } = new List<int>();
@@ -543,6 +559,8 @@ namespace NikooSystem.Models.Store
         public string ImageUrl { get; set; }
         public long UnitPrice { get; set; }
         public int Quantity { get; set; }
+        /// <summary>انتخاب مشتری از خصوصیات انتخابی، مثل «سایز: ۴۲، رنگ: مشکی»</summary>
+        public string Choice { get; set; }
     }
 
     /// <summary>A visitor's cart in one store, identified by the cart cookie.</summary>
@@ -561,6 +579,8 @@ namespace NikooSystem.Models.Store
         public long UnitPrice { get; set; }
         public int Quantity { get; set; }
         public bool IsDigital { get; set; }
+        /// <summary>انتخاب مشتری از خصوصیات انتخابی، مثل «سایز: ۴۲»</summary>
+        public string Choice { get; set; }
     }
 
     public enum StoreOrderStatus

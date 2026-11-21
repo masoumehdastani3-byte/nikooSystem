@@ -8,7 +8,7 @@
         new { Url = site.LinkedInUrl, Icon = "bi-linkedin", Name = "لینکدین" }
     }.Where(s => !string.IsNullOrWhiteSpace(s.Url)).ToList();
     var hasBlog = NikooSystem.Services.SiteBlogStore.AnyLive;
-    var lastCompany = (Request?.Cookies["nk_last_company"]?.Value ?? "").Trim();
+    var lastCompany = NikooSystem.Services.TenantStore.LastRealCompany(Request?.Cookies["nk_last_company"]?.Value);
     var businessLoginUrl = string.IsNullOrEmpty(lastCompany)
         ? Url.Action("Login", "Signup")
         : Url.Action("Login", "ShopAdmin", new { company = lastCompany });

@@ -57,6 +57,10 @@
       text = (titleText ? '«' + titleText + '» — ' : '') + detail;
     } else if (li.dataset.type === 'banner') {
       text = titleText ? '«' + titleText + '»' : 'بدون عنوان — برای نمایش، عنوان بنویسید';
+    } else if (li.dataset.type === 'faq') {
+      var count = summary.getAttribute('data-count') || '۰';
+      text = (count === '۰' || count === '0') ? 'هنوز پرسشی ثبت نشده' : (count + ' پرسش در سایت');
+      if (titleText) text += ' — عنوان: «' + titleText + '»';
     } else if (titleText) {
       text = 'عنوان: «' + titleText + '»';
     }

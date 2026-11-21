@@ -20,7 +20,7 @@
                     @foreach (var item in cart)
                     {
                         <div class="d-flex justify-content-between mb-2">
-                            <span>@item.Title @(item.Quantity > 1 ? "× " + item.Quantity.ToFa() : "")</span>
+                            <span>@ProductChoices.WithChoice(item.Title, item.Choice) @(item.Quantity > 1 ? "× " + item.Quantity.ToFa() : "")</span>
                             <strong>@((item.UnitPrice * item.Quantity).ToToman())</strong>
                         </div>
                     }

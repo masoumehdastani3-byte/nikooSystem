@@ -97,10 +97,13 @@
 
 <link href="@Url.Asset("~/Content/visits.css")" rel="stylesheet" />
 <div class="row g-3 mb-3">
-    <div class="col-xl-6">
+    <div class="col-xl-4">
         @Html.Partial("_VisitMini", Model.SiteVisits, new ViewDataDictionary { { "VisitsUrl", Url.Action("Visits", "Admin") } })
     </div>
-    <div class="col-xl-6">
+    <div class="col-xl-4">
+        @Html.Partial("_VisitMini", Model.PanelVisits, new ViewDataDictionary { { "VisitsUrl", Url.Action("Visits", "Admin") + "#panels" } })
+    </div>
+    <div class="col-xl-4">
         @Html.Partial("_VisitMini", Model.StoreVisits, new ViewDataDictionary { { "VisitsUrl", Url.Action("Visits", "Admin") + "#stores" } })
     </div>
 </div>

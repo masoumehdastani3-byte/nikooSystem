@@ -275,17 +275,42 @@
                         @foreach (var def in attrs)
                         {
                             var val = Model.Attributes?.FirstOrDefault(a => a.AttributeId == def.Id)?.Value ?? "";
-                            <div class="row g-2 mb-2 attr-row" data-id="@def.Id" data-name="@def.Name">
+                            var picked = new HashSet<string>(StoreAttributeDef.SplitStored(val));
+                            var one = StoreAttributeDef.SplitStored(val).FirstOrDefault() ?? "";
+                            <div class="row g-2 mb-2 attr-row" data-id="@def.Id" data-name="@def.Name" @(def.InputType == "select" && def.AllowMultiple ? Html.Raw("data-multi=\"1\"") : null)>
                                 <div class="col-md-4"><label class="form-label">@def.Name</label></div>
                                 <div class="col-md-8">
-                                    @if (def.InputType == "select")
+                                    @if (def.InputType == "select" && def.AllowMultiple)
+                                    {
+                                        <div class="qm-field is-block">
+                                            <div class="d-flex flex-wrap gap-2" data-qm="attr-@def.Id" data-qm-render="tags" data-qm-name="attrPick" data-qm-empty="هنوز گزینه‌ای تعریف نشده.">
+                                                @foreach (var o in def.OptionItems())
+                                                {
+                                                    <label class="tag-check">
+                                                        <input type="checkbox" name="attrPick" value="@o" @(picked.Contains(o) ? "checked" : null) />
+                                                        <span><i class="bi bi-tag"></i> @o</span>
+                                                    </label>
+                                                }
+                                                @foreach (var extra in picked.Where(p => !def.OptionItems().Contains(p)))
+                                                {
+                                                    <label class="tag-check">
+                                                        <input type="checkbox" name="attrPick" value="@extra" checked="checked" />
+                                                        <span><i class="bi bi-tag"></i> @extra</span>
+                                                    </label>
+                                                }
+                                            </div>
+                                            @Html.QuickManage("attr-" + def.Id, "مقدارهای «" + def.Name + "»")
+                                        </div>
+                                        <div class="form-text">هر کدام را که این کالا دارد تیک بزنید. در صفحه کالا کنار هم نمایش داده می‌شوند.</div>
+                                    }
+                                    else if (def.InputType == "select")
                                     {
                                         <div class="qm-field">
                                             <select class="form-select attr-val" data-qm="attr-@def.Id" aria-label="@def.Name">
                                                 <option value="">—</option>
-                                                @foreach (var o in (def.Options ?? "").Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).Distinct())
+                                                @foreach (var o in def.OptionItems())
                                                 {
-                                                    <option value="@o" @(val == o ? "selected" : "")>@o</option>
+                                                    <option value="@o" @(one == o ? "selected" : "")>@o</option>
                                                 }
                                             </select>
                                             @Html.QuickManage("attr-" + def.Id, "مقدارهای «" + def.Name + "»")
@@ -456,8 +481,16 @@ function markRemove(id, btn){
   if (form) form.addEventListener('submit', function(){
     var list=[];
     document.querySelectorAll('.attr-row').forEach(function(row){
-      var v=row.querySelector('.attr-val').value;
-      if(v) list.push({AttributeId:parseInt(row.dataset.id),Name:row.dataset.name,Value:v});
+      var v='';
+      if(row.getAttribute('data-multi')==='1'){
+        var picked=[];
+        row.querySelectorAll('input[type=checkbox]:checked').forEach(function(box){ if(box.value) picked.push(box.value); });
+        v=picked.join('، ');
+      } else {
+        var input=row.querySelector('.attr-val');
+        v=input?input.value:'';
+      }
+      if(v) list.push({AttributeId:parseInt(row.dataset.id,10),Name:row.dataset.name,Value:v});
     });
     var attr = document.getElementById('attrJson');
     if (attr) attr.value=JSON.stringify(list);

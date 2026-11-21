@@ -4,7 +4,7 @@
     var trialDays = NikooSystem.Services.TenantProvisioningService.TrialDays;
     var rootDomain = NikooSystem.Services.TenantProvisioningService.RootDomain;
     var codeSuffix = string.IsNullOrEmpty(rootDomain) ? null : "." + rootDomain;
-    var lastCompany = (Request?.Cookies["nk_last_company"]?.Value ?? "").Trim();
+    var lastCompany = NikooSystem.Services.TenantStore.LastRealCompany(Request?.Cookies["nk_last_company"]?.Value);
     var businessLoginUrl = string.IsNullOrEmpty(lastCompany)
         ? Url.Action("Login", "Signup")
         : Url.Action("Login", "ShopAdmin", new { company = lastCompany });

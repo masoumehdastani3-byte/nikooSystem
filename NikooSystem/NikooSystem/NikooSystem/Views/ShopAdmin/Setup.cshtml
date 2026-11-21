@@ -388,22 +388,27 @@ else if (step == 4)
     using (Html.BeginForm("SetupPayment", "ShopAdmin", new { company }, FormMethod.Post))
     {
         @Html.AntiForgeryToken()
-        <h5>@(kind.IsRepair ? "درگاه آنلاین (اختیاری)" : kind.Schedules ? (kind.IsCampus ? "شهریه، اجاره سالن و بیعانه کلاس خصوصی" : "بیعانه آنلاین نوبت (درگاه زرین‌پال)") : "دریافت پول از مشتری (درگاه زرین‌پال)")</h5>
-        <p class="text-muted small">@(kind.IsRepair ? "پول تعمیر را معمولاً نقد یا با کارت، موقع تحویل، روی خود برگه می‌گیرید. درگاه فقط اگر بعداً پرداخت آنلاین خواستید لازم است." : kind.IsCampus ? "شهریه کلاس و اجاره سالن کامل به حساب زرین‌پال شما می‌رود. درصد بیعانه فقط برای کلاس خصوصی است." : kind.IsBooking ? "مراجع هنگام رزرو بخشی از هزینه را آنلاین می‌پردازد؛ مبلغ مستقیم به حساب زرین‌پال خودتان واریز می‌شود." : "مبلغ هر سفارش مستقیم به حساب زرین‌پال خودتان واریز می‌شود.")</p>
-        <ol class="small mb-3">
+        <h5 class="ob-title">@(kind.IsRepair ? "درگاه آنلاین (اختیاری)" : kind.Schedules ? (kind.IsCampus ? "شهریه، اجاره سالن و بیعانه کلاس خصوصی" : "بیعانه آنلاین نوبت (درگاه زرین‌پال)") : "دریافت پول از مشتری (درگاه زرین‌پال)")</h5>
+        <p class="ob-lead">@(kind.IsRepair ? "پول تعمیر را معمولاً نقد یا با کارت، موقع تحویل، روی خود برگه می‌گیرید. درگاه فقط اگر بعداً پرداخت آنلاین خواستید لازم است." : kind.IsCampus ? "شهریه کلاس و اجاره سالن کامل به حساب زرین‌پال شما می‌رود. درصد بیعانه فقط برای کلاس خصوصی است." : kind.IsBooking ? "مراجع هنگام رزرو بخشی از هزینه را آنلاین می‌پردازد؛ مبلغ مستقیم به حساب زرین‌پال خودتان واریز می‌شود." : "مبلغ هر سفارش مستقیم به حساب زرین‌پال خودتان واریز می‌شود.")</p>
+        <ol class="ob-guide">
             <li>در <a href="https://www.zarinpal.com" target="_blank" rel="noopener">zarinpal.com</a> ثبت‌نام کنید و احراز هویت را کامل کنید.</li>
             <li>در پنل زرین‌پال یک «درگاه پرداخت» برای آدرس فروشگاهتان بسازید.</li>
             <li>«مرچنت کد» (۳۶ کاراکتر) را کپی کنید و اینجا قرار دهید.</li>
         </ol>
-        <div class="row g-3">
-            <div class="col-md-8">
-                <label class="form-label">مرچنت کد زرین‌پال</label>
-                <input class="form-control font-monospace" name="merchantId" dir="ltr" value="@(hasMerchant ? Model.ZarinPalMerchantId : "")" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+        <div class="row g-3 ob-fields">
+            <div class="col-12">
+                <div class="ob-merchant-field">
+                    <label class="form-label" for="merchantId">مرچنت کد زرین‌پال</label>
+                    <input class="form-control ob-merchant" id="merchantId" name="merchantId" dir="ltr" inputmode="text" autocomplete="off" spellcheck="false" value="@(hasMerchant ? Model.ZarinPalMerchantId : "")" placeholder="a1b2c3d4-e5f6-7890-abcd-ef1234567890" />
+                    <div class="form-text">۳۶ کاراکتر است و چهار خط تیره دارد. آن را از پنل زرین‌پال کپی کنید.</div>
+                </div>
             </div>
-            <div class="col-12 form-check ms-1">
-                <input class="form-check-input" type="checkbox" name="enablePayment" value="true" id="enablePayment" @(Model.EnablePayment && hasMerchant ? "checked" : null) />
-                <input type="hidden" name="enablePayment" value="false" />
-                <label class="form-check-label" for="enablePayment">پرداخت آنلاین فعال باشد</label>
+            <div class="col-12">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="enablePayment" value="true" id="enablePayment" @(Model.EnablePayment && hasMerchant ? "checked" : null) />
+                    <input type="hidden" name="enablePayment" value="false" />
+                    <label class="form-check-label" for="enablePayment">پرداخت آنلاین فعال باشد</label>
+                </div>
             </div>
             @if (kind.Schedules)
             {
@@ -417,7 +422,9 @@ else if (step == 4)
                 </div>
             }
         </div>
-        <div class="alert alert-light border small mt-3 mb-0">
+        <div class="ob-note">
+            <i class="bi bi-info-circle"></i>
+            <div>
             @if (kind.Schedules)
             {
                 <span>@(kind.IsCampus ? "هنوز درگاه ندارید؟ اشکالی ندارد؛ این مرحله را رد کنید. تا وقتی پرداخت فعال نشده، ثبت‌نام کلاس، رزرو سالن و جلسه خصوصی بدون پرداخت آنلاین و بلافاصله تأیید می‌شوند." : "هنوز درگاه ندارید؟ اشکالی ندارد؛ این مرحله را رد کنید. تا وقتی پرداخت فعال نشده، نوبت‌ها بدون بیعانه ثبت و بلافاصله تأیید می‌شوند.")</span>
@@ -430,6 +437,7 @@ else if (step == 4)
             {
                 <span>در این حالت خریدار پس از تأیید سفارش توسط شما (تغییر وضعیت به «پرداخت شده») به فایل‌ها دسترسی پیدا می‌کند.</span>
             }
+            </div>
         </div>
         <div class="ob-actions">
             <a href="@Url.Action("Setup", new { company, step = 3 })">بازگشت</a>

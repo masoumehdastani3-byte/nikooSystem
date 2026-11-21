@@ -110,7 +110,37 @@ namespace NikooSystem.Controllers
                 filterContext.Result = WhenClosed();
                 return;
             }
+            BlockDemoWrites(filterContext);
+            if (filterContext.Result != null) return;
             base.OnActionExecuting(filterContext);
+        }
+
+        private const string DemoReadOnlyMessage = "این پنل نمونه است و اطلاعات نمایشی تغییر نمی‌کند.";
+
+        /// <summary>
+        /// The sample sites are open from the product pages, so their panel can be looked through but not edited.
+        /// Login stays open; every other write is refused. Real customer stores are unchanged.
+        /// </summary>
+        private void BlockDemoWrites(ActionExecutingContext filterContext)
+        {
+            if (!(this is ShopAdminController) || !TenantStore.IsDemo(CompanyCode)) return;
+            ViewBag.DemoReadOnly = true;
+            var method = filterContext.HttpContext.Request.HttpMethod;
+            if (string.Equals(method, "GET", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(method, "HEAD", StringComparison.OrdinalIgnoreCase)) return;
+            if (string.Equals(filterContext.ActionDescriptor.ActionName, "Login", StringComparison.OrdinalIgnoreCase)) return;
+
+            if (Request.IsAjaxRequest())
+            {
+                filterContext.Result = Json(new { ok = false, error = DemoReadOnlyMessage }, JsonRequestBehavior.AllowGet);
+                return;
+            }
+            Fail(DemoReadOnlyMessage);
+            var back = Request.UrlReferrer;
+            filterContext.Result = back != null && Request.Url != null
+                && string.Equals(back.Host, Request.Url.Host, StringComparison.OrdinalIgnoreCase)
+                ? (ActionResult)Redirect(back.PathAndQuery)
+                : ToAction("Index", "ShopAdmin");
         }
 
         /// <summary>Actions that still work while the site is closed for an unpaid subscription.</summary>

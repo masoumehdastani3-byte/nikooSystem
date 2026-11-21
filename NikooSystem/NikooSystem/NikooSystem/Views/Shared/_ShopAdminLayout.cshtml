@@ -88,6 +88,17 @@
         </nav>
     </aside>
     <main class="admin-main">
+        @if (ViewBag.DemoReadOnly as bool? == true)
+        {
+            <div class="storage-banner is-near" role="status">
+                <i class="bi bi-eye"></i>
+                <div class="grow">
+                    <strong>پنل نمونه فقط برای بازدید است</strong>
+                    <div class="small">اطلاعات نمایشی این سایت تغییر نمی‌کند. برای سایت خودتان می‌توانید رایگان ثبت‌نام کنید.</div>
+                </div>
+                <a class="btn btn-warning btn-sm" href="@Url.Action("Index","Signup", new { type = tenant != null ? tenant.StoreType : null })"><i class="bi bi-rocket-takeoff"></i> ساخت رایگان</a>
+            </div>
+        }
         @if (onTrial && !onSubscriptionPage)
         {
             <link href="@Url.Asset("~/Content/onboarding.css")" rel="stylesheet" />

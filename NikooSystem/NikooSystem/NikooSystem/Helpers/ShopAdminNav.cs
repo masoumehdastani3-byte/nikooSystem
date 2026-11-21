@@ -69,6 +69,7 @@ namespace NikooSystem.Helpers
                 add("Categories", "bi-diagram-3", "سرویس‌ها و دسته‌ها", 0, new[] { "EditCategory" });
                 add("Comments", "bi-chat-left-text", "نظرات خوانندگان", pendingComments, null);
                 add("Messages", "bi-envelope", "پیام‌های تماس", unreadMessages, new[] { "Message" });
+                add("StoreComments", "bi-check2-square", "تأیید نظرات", 0, null);
             }
             else if (kind.IsCampus)
             {
@@ -86,6 +87,7 @@ namespace NikooSystem.Helpers
                 add("Services", "bi-clipboard-check", school ? "دوره خصوصی و تعرفه" : "کلاس خصوصی و تعرفه", 0, new[] { "EditService" });
                 add("Staff", "bi-person-badge", school ? "مدرس‌ها" : "مدرس‌ها و مربی‌ها", 0, new[] { "EditStaff" });
                 add("TimeOff", "bi-calendar-x", "تعطیلی و مرخصی", 0, null);
+                add("StoreBooking", "bi-sliders", "تنظیم رزرو", 0, null);
                 section(null, null);
                 add("Messages", "bi-envelope", "پیام‌های تماس", unreadMessages, new[] { "Message" });
             }
@@ -97,6 +99,7 @@ namespace NikooSystem.Helpers
                 add("Services", "bi-clipboard-check", "خدمات و تعرفه‌ها", 0, new[] { "EditService" });
                 add("Staff", "bi-person-badge", "متخصصان و ساعت کاری", 0, new[] { "EditStaff" });
                 add("TimeOff", "bi-calendar-x", "تعطیلی و مرخصی", 0, null);
+                add("StoreBooking", "bi-sliders", "تنظیم نوبت‌دهی", 0, null);
                 section(null, null);
                 add("Messages", "bi-envelope", "پیام‌های تماس", unreadMessages, new[] { "Message" });
             }
@@ -129,11 +132,13 @@ namespace NikooSystem.Helpers
                 add("Attributes", "bi-list-check", "خصوصیات", 0, new[] { "EditAttribute" });
                 section("فروش و مشتریان", "bi-cart-check");
                 add("Orders", "bi-receipt", "سفارش‌ها", 0, new[] { "OrderDetails" });
+                add("SaleInvoices", "bi-file-earmark-text", AccountingCopy.SaleInvoice(kind), 0, new[] { "EditSaleInvoice" });
                 if (kind.IsShop)
                 {
                     var pendingReturns = TenantStore.CountPendingReturns(company);
                     add("Returns", "bi-arrow-return-left", "مرجوعی‌ها", pendingReturns, new[] { "ReturnDetails" });
-                    add("ShippingGuide", "bi-truck", "ارسال و مرجوعی", 0, null);
+                    add("StoreShipping", "bi-truck", "هزینه ارسال و مرجوعی", 0, null);
+                    add("ShippingGuide", "bi-signpost", "راهنمای ارسال", 0, null);
                 }
                 if (kind.IsDigital)
                     add("GrantAccess", "bi-key", "اعطای دسترسی", 0, null);
@@ -161,11 +166,16 @@ namespace NikooSystem.Helpers
                 add("Books", "bi-file-earmark-text", "تراز و دفاتر", 0, null);
             }
             section("ظاهر سایت", "bi-palette");
+            add("Settings", "bi-shop", "اطلاعات " + kind.SiteNoun, 0, null);
+            add("StoreLook", "bi-palette", "قالب و رنگ", 0, null);
             add("PageLayout", "bi-layout-text-window-reverse", "چیدمان صفحات", 0, null);
+            if (kind.IsShop || kind.IsDigital || kind.IsContent || kind.IsRepair)
+                add("Faqs", "bi-question-circle", "پرسش‌های پرتکرار", 0, null);
             add("Menus", "bi-menu-button-wide", "منوها", 0, new[] { "EditMenu" });
             add("Pages", "bi-file-earmark-text", "صفحات", 0, new[] { "EditPage" });
             add("Gallery", "bi-images", "گالری", 0, null);
             section("بازاریابی و اتصال‌ها", "bi-megaphone");
+            add("StoreSeo", "bi-card-heading", "سئو صفحه اول", 0, null);
             add("SeoGuide", "bi-google", "سئو و گوگل", 0, null);
             if (kind.IsShop)
                 add("Torob", "bi-graph-up", "اتصال به ترب", 0, null);
@@ -174,7 +184,10 @@ namespace NikooSystem.Helpers
             if (kind.IsShop || kind.IsDigital || kind.IsBooking || kind.IsCampus || kind.IsRepair)
                 add("Sms", "bi-chat-dots", "پیامک مشتریان", 0, null);
             section("تنظیمات", "bi-sliders");
-            add("Settings", "bi-gear", "اطلاعات " + kind.SiteNoun, 0, null);
+            if (isPanelOwner)
+                add("StoreAccount", "bi-key", "رمز عبور", 0, null);
+            if (kind.TakesPayments)
+                add("StorePay", "bi-credit-card", "پرداخت", 0, null);
             if (isPanelOwner)
                 add("PanelUsers", "bi-people", "کاربران پنل", 0, new[] { "EditPanelUser" });
             add("Domain", "bi-globe", "دامنه اختصاصی", 0, null);

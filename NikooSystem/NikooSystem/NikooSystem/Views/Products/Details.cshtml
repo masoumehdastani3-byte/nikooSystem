@@ -7,6 +7,12 @@
     var kind = string.IsNullOrEmpty(Model.DemoSlug) ? null : SiteKinds.Get(StoreTypes.Get(Model.DemoSlug).Kind);
     var landing = string.IsNullOrEmpty(Model.DemoSlug) ? null : ProductLandings.ForType(Model.DemoSlug);
     var templates = landing != null ? landing.Templates() : (kind == null ? new List<StoreTemplateInfo>() : StoreTemplates.ForKind(kind.Id).ToList());
+    string demoCompany = null;
+    if (!string.IsNullOrEmpty(Model.DemoSlug))
+    {
+        NikooSystem.Services.TenantStore.DemoBySlug.TryGetValue(Model.DemoSlug, out demoCompany);
+    }
+    var adminUrl = demoCompany == null ? null : Url.Action("Visit", "ShopAdmin", new { company = demoCompany });
 }
 <main id="main">
     <div class="page-hero">
@@ -62,6 +68,10 @@
                             {
                                 <a class="btn-primary-shop" href="@Url.Action("Index","Signup", new { type = Model.DemoSlug })"><i class="bi bi-rocket-takeoff"></i> شروع آزمایشی رایگان (@NikooSystem.Services.TenantProvisioningService.TrialDays روز)</a>
                                 <a class="btn-outline-shop" href="@Url.Action("Index","Demo", new { slug = Model.DemoSlug })" target="_blank" rel="noopener"><i class="bi bi-eye"></i> اول نمونه سایت را ببینید</a>
+                                if (adminUrl != null)
+                                {
+                                    <a class="btn-outline-shop" href="@adminUrl" target="_blank" rel="noopener"><i class="bi bi-gear"></i> بازدید از پنل ادمین</a>
+                                }
                                 <a class="btn-outline-shop" href="#templates"><i class="bi bi-palette"></i> @templates.Count.ToString().ToFaDigits() قالب ظاهری آماده</a>
                             }
                             else

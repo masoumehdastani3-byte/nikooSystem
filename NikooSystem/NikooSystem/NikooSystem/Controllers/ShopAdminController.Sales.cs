@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Web.Mvc;
 using NikooSystem.Helpers;
 using NikooSystem.Models;
@@ -152,6 +153,50 @@ namespace NikooSystem.Controllers
             var page = TenantStore.CustomerGrid(CompanyCode, query);
             ViewBag.OrderCounts = TenantStore.OrderCounts(CompanyCode, page.Select(c => c.Id));
             return View(page);
+        }
+
+        /// <summary>Sets a customer's sign-in password and texts it to the mobile on their account.</summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [ForKinds(SiteKinds.Shop, SiteKinds.Digital)]
+        public async Task<ActionResult> ResetCustomerPassword(int id, string newPassword)
+        {
+            var customer = TenantStore.GetCustomer(CompanyCode, id);
+            if (customer == null) return Fail("مشتری پیدا نشد.", "Customers");
+
+            var mobile = BookingTime.NormalizeMobile(customer.Mobile);
+            if (mobile == null)
+                return Fail("موبایل این مشتری معتبر نیست؛ تا شماره درست نباشد رمز عوض نمی‌شود.", "Customers");
+
+            var password = (newPassword ?? "").Trim();
+            if (password.Length == 0)
+                password = PasswordHelper.GenerateTemporaryPassword();
+            else if (password.Length < 6)
+                return Fail("رمز باید حداقل ۶ نویسه باشد، یا خالی بماند تا یک رمز تصادفی ساخته شود.", "Customers");
+            else if (password.Length > 40)
+                return Fail("رمز حداکثر ۴۰ نویسه است.", "Customers");
+
+            customer.PasswordHash = PasswordHelper.Hash(password);
+            TenantStore.SaveCustomer(CompanyCode, customer);
+
+            var siteName = BaleNotifier.SiteName(CompanyCode);
+            var sms = await SmsService.SendPasswordAsync(CompanyCode, mobile, password, siteName);
+            if (sms.Success)
+                return OkBack("رمز جدید به " + mobile + " پیامک شد.", "Customers");
+
+            if (customer.BaleChatId.HasValue && customer.BaleChatId.Value > 0)
+            {
+                var text = "رمز ورود شما عوض شد\n"
+                    + "فروشگاه: " + siteName + "\n"
+                    + "موبایل: " + mobile + "\n"
+                    + "رمز جدید: " + password + "\n"
+                    + "بعد از ورود، رمز را عوض کنید.";
+                var baleError = await BaleNotifier.SendDirectAsync(CompanyCode, customer.BaleChatId.Value, text);
+                if (baleError == null)
+                    return Fail("رمز عوض شد. پیامک نرفت (" + (sms.Error ?? "ناموفق") + ") و رمز جدید در بله ارسال شد.", "Customers");
+            }
+
+            return Fail("رمز عوض شد ولی پیامک نرفت: " + (sms.Error ?? "ناموفق") + " — رمز جدید: " + password, "Customers");
         }
 
         [ForKinds(SiteKinds.Shop, SiteKinds.Digital)]

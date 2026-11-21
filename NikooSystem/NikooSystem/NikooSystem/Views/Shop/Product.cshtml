@@ -14,6 +14,9 @@
     var attributes = options.ShowSpecifications
         ? (Model.Attributes ?? new List<StoreProductAttribute>()).Where(a => !string.IsNullOrWhiteSpace(a.Name) && !string.IsNullOrWhiteSpace(a.Value)).ToList()
         : new List<StoreProductAttribute>();
+    var choices = ProductChoices.For(Model, ViewBag.AttributeDefs as IEnumerable<StoreAttributeDef>);
+    var choiceIds = choices.Select(c => c.AttributeId).ToList();
+    var plainAttributes = attributes.Where(a => !choiceIds.Contains(a.AttributeId)).ToList();
     var onSale = Model.IsOnSale();
     var discount = Model.DiscountPercent();
     var kind = (SiteKindInfo)ViewBag.Kind;
@@ -167,14 +170,44 @@
                         <li><span>دسترسی</span><strong>بلافاصله پس از پرداخت، برای همیشه</strong></li>
                     </ul>
                 }
-                @if (attributes.Any())
+                @if (plainAttributes.Any())
                 {
                     <ul class="pd-key-specs">
-                        @foreach (var a in attributes.Take(5))
+                        @foreach (var a in plainAttributes.Take(5))
                         {
                             <li><span>@a.Name</span><strong>@a.Value</strong></li>
                         }
                     </ul>
+                }
+                @if (choices.Any() && !(digital && owned))
+                {
+                    var canPick = digital || !outOfStock;
+                    <div class="pd-choices" id="pdChoices">
+                        @foreach (var group in choices)
+                        {
+                            var required = canPick && group.Options.Count > 1 && group.Selected == null;
+                            <div class="pd-choice" data-choice="@group.Name" data-required="@(required ? "1" : "0")">
+                                <div class="pd-choice-name">@group.Name را انتخاب کنید</div>
+                                <div class="pd-choice-opts">
+                                    @foreach (var opt in group.Options)
+                                    {
+                                        var on = opt == group.Selected;
+                                        if (canPick)
+                                        {
+                                            <label class="@(on ? "is-on" : null)">
+                                                <input type="radio" name="choice_@group.AttributeId" value="@opt" form="pdBuyForm" @(on ? "checked" : null) />
+                                                <span>@opt.ToFaDigits()</span>
+                                            </label>
+                                        }
+                                        else
+                                        {
+                                            <span class="pd-opt @(on ? "is-on" : null)">@opt.ToFaDigits()</span>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
                 }
 
                 <div class="pd-buy">
@@ -374,7 +407,8 @@
                         <table class="pd-spec-table">
                             @foreach (var a in attributes)
                             {
-                                <tr><th>@a.Name</th><td>@a.Value</td></tr>
+                                var group = choices.FirstOrDefault(c => c.AttributeId == a.AttributeId);
+                                <tr><th>@a.Name</th><td>@(group == null ? a.Value : string.Join("، ", group.Options))</td></tr>
                             }
                         </table>
                     </div>
@@ -500,4 +534,33 @@
 
 @section scripts {
 <script src="~/Content/product-gallery.js"></script>
+<script>
+(function () {
+  var root = document.getElementById('pdChoices');
+  if (!root) return;
+  root.addEventListener('change', function (e) {
+    var label = e.target.closest ? e.target.closest('label') : null;
+    var group = e.target.closest ? e.target.closest('.pd-choice') : null;
+    if (!group) return;
+    group.classList.remove('is-missing');
+    group.querySelectorAll('label').forEach(function (item) {
+      var input = item.querySelector('input');
+      item.classList.toggle('is-on', !!(input && input.checked));
+    });
+  });
+  var form = document.getElementById('pdBuyForm');
+  if (!form) return;
+  form.addEventListener('submit', function (e) {
+    var missing = null;
+    root.querySelectorAll('.pd-choice[data-required="1"]').forEach(function (group) {
+      if (missing) return;
+      if (!group.querySelector('input:checked')) missing = group;
+    });
+    if (!missing) return;
+    e.preventDefault();
+    missing.classList.add('is-missing');
+    missing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+})();
+</script>
 }

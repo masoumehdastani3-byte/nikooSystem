@@ -91,11 +91,12 @@ namespace NikooSystem.Services
             var built = new List<StoreReturnLine>();
             foreach (var row in wanted)
             {
-                var item = (order.Items ?? new List<StoreOrderItem>()).FirstOrDefault(i => i.ProductId == row.ProductId && !i.IsDigital);
-                if (item == null) return "فقط کالاهای فیزیکی همین سفارش را می‌توان مرجوع کرد.";
+                var items = (order.Items ?? new List<StoreOrderItem>()).Where(i => i.ProductId == row.ProductId && !i.IsDigital).ToList();
+                if (items.Count == 0) return "فقط کالاهای فیزیکی همین سفارش را می‌توان مرجوع کرد.";
+                var item = items[0];
                 int prior;
                 already.TryGetValue(row.ProductId, out prior);
-                var left = item.Quantity - prior;
+                var left = items.Sum(i => i.Quantity) - prior;
                 if (row.Quantity > left)
                     return "برای «" + item.Title + "» حداکثر " + left + " عدد قابل مرجوعی است.";
                 built.Add(new StoreReturnLine
@@ -217,11 +218,11 @@ namespace NikooSystem.Services
                         next[line.ProductId] = qty + line.Quantity;
                     }
                     var physical = (order.Items ?? new List<StoreOrderItem>()).Where(i => !i.IsDigital).ToList();
-                    var allBack = physical.Count > 0 && physical.All(i =>
+                    var allBack = physical.Count > 0 && physical.GroupBy(i => i.ProductId).All(g =>
                     {
                         int qty;
-                        next.TryGetValue(i.ProductId, out qty);
-                        return qty >= i.Quantity;
+                        next.TryGetValue(g.Key, out qty);
+                        return qty >= g.Sum(i => i.Quantity);
                     });
                     if (allBack && !order.Items.Any(i => i.IsDigital))
                     {

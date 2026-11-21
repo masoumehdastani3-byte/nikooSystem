@@ -281,7 +281,7 @@ namespace NikooSystem.Services
             if (order == null) return Task.FromResult(SmsSendResult.Fail("سفارش پیدا نشد."));
             var items = order.Items == null || order.Items.Count == 0
                 ? null
-                : string.Join("، ", order.Items.Take(3).Select(i => i.Title + "×" + i.Quantity.ToFa()));
+                : string.Join("، ", order.Items.Take(3).Select(i => ProductChoices.WithChoice(i.Title, i.Choice) + "×" + i.Quantity.ToFa()));
             if (items != null && order.Items.Count > 3) items += " و …";
 
             var text = new StringBuilder()

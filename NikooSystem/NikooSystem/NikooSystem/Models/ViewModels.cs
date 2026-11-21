@@ -77,6 +77,8 @@ namespace NikooSystem.Models
         public List<KeyValuePair<DateTime, int>> SignupsByDay { get; set; }
 
         public VisitReport SiteVisits { get; set; }
+        /// <summary>Visits of the sample sites opened from the products section.</summary>
+        public VisitReport PanelVisits { get; set; }
         public VisitReport StoreVisits { get; set; }
     }
 

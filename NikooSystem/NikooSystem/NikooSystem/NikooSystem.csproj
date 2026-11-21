@@ -231,6 +231,7 @@
     <Compile Include="Helpers\GridHtml.cs" />
     <Compile Include="Helpers\MoneyModelBinder.cs" />
     <Compile Include="Helpers\HomeSections.cs" />
+    <Compile Include="Helpers\ProductChoices.cs" />
     <Compile Include="Helpers\SiteKinds.cs" />
     <Compile Include="Helpers\Seo.cs" />
     <Compile Include="Helpers\SeoPages.cs" />

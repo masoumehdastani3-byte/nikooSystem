@@ -2,47 +2,133 @@
 @{
     Layout = "~/Views/Shared/_StoreLayout.cshtml";
     var ok = ViewBag.Ok as bool? == true;
-    ViewBag.Title = ok ? "پرداخت موفق" : "پرداخت ناموفق";
+    var paid = ok && Model != null && Model.RefId.HasValue;
+    var payLater = ok && Model != null && !paid && (Model.PaymentMessage ?? "").IndexOf("غیرفعال", StringComparison.Ordinal) >= 0;
+    ViewBag.Title = !ok ? "پرداخت انجام نشد" : paid ? "پرداخت انجام شد" : "سفارش ثبت شد";
     var company = (string)ViewBag.CompanyCode;
+    var accountCreated = TempData["AccountCreated"] as string == "1";
+    var accountMobile = TempData["AccountMobile"] as string;
+    var accountPassword = TempData["AccountPassword"] as string;
+    string payText;
+    if (!ok)
+    {
+        payText = "مبلغی از حساب شما کم نشده است.";
+    }
+    else if (paid)
+    {
+        payText = "انجام شد.";
+    }
+    else if (payLater)
+    {
+        payText = "آنلاین گرفته نشد. فروشگاه برای هماهنگی پرداخت با شما تماس می‌گیرد.";
+    }
+    else
+    {
+        payText = "در حال پیگیری است.";
+    }
 }
+<style>
+.od-card { text-align: center; }
+.od-lead { color: #64748b; margin: .35rem 0 1.25rem; }
+.od-facts { margin: 0 auto 1.25rem; max-width: 420px; text-align: right; }
+.od-facts div { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid #eef2f0; }
+.od-facts dt { margin: 0; color: #64748b; font-weight: 600; }
+.od-facts dd { margin: 0; font-weight: 700; }
+.od-account { text-align: right; background: #f8faf8; border: 1px solid #e2e8e4; border-radius: 12px; padding: .9rem 1rem; margin-top: 1rem; }
+.od-account h2 { font-size: 1rem; margin: 0 0 .35rem; }
+.od-pass { font-family: ui-monospace, monospace; letter-spacing: .04em; }
+.od-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+.od-actions .btn-store, .od-actions .btn-outline-store { margin: 0; }
+</style>
 <section class="py-5">
-    <div class="container text-center" style="max-width:640px;">
-        <div class="panel-card">
+    <div class="container" style="max-width:640px;">
+        <div class="panel-card od-card">
             @if (ok)
             {
                 <div class="display-4 text-success mb-3"><i class="bi bi-check-circle"></i></div>
-                <h1>سفارش ثبت شد</h1>
+                <h1>@(paid ? "پرداخت انجام شد" : "سفارش ثبت شد")</h1>
+                <p class="od-lead">@(paid ? "مبلغ سفارش از حساب شما کم شد." : "سفارش در فروشگاه ثبت شد.")</p>
             }
             else
             {
                 <div class="display-4 text-danger mb-3"><i class="bi bi-x-circle"></i></div>
                 <h1>پرداخت انجام نشد</h1>
+                <p class="od-lead">سفارش مانده است، ولی پرداخت کامل نشده.</p>
             }
             @if (Model != null)
             {
-                <p class="text-muted">شماره سفارش: <strong>@Model.OrderNumber</strong></p>
-                <p>مبلغ: @Model.Amount.ToToman()</p>
-                if (Model.RefId.HasValue) { <p>کد پیگیری: @Model.RefId</p> }
-                if (!string.IsNullOrEmpty(Model.PaymentMessage)) { <p class="small">@Model.PaymentMessage</p> }
+                <dl class="od-facts">
+                    <div>
+                        <dt>شماره سفارش</dt>
+                        <dd dir="ltr">@Model.OrderNumber</dd>
+                    </div>
+                    <div>
+                        <dt>مبلغ</dt>
+                        <dd>@Model.Amount.ToToman()</dd>
+                    </div>
+                    <div>
+                        <dt>پرداخت</dt>
+                        <dd>@payText</dd>
+                    </div>
+                    @if (paid)
+                    {
+                        <div>
+                            <dt>کد پیگیری بانک</dt>
+                            <dd dir="ltr">@Model.RefId</dd>
+                        </div>
+                    }
+                    @if (ok && !string.IsNullOrWhiteSpace(Model.TrackingCode))
+                    {
+                        <div>
+                            <dt>کد رهگیری مرسوله</dt>
+                            <dd dir="ltr">@Model.TrackingCode</dd>
+                        </div>
+                    }
+                </dl>
             }
-            @if (TempData["AccountHint"] != null)
+            @if (accountCreated)
             {
-                <div class="alert alert-info text-start mt-3 mb-0">@TempData["AccountHint"]</div>
+                <div class="od-account">
+                    <h2>ورود به حساب مشتری</h2>
+                    <p class="small text-muted mb-2">با همین حساب وضعیت سفارش را می‌بینید. نام کاربری، شماره موبایل شماست.</p>
+                    <dl class="od-facts mb-0">
+                        <div>
+                            <dt>نام کاربری</dt>
+                            <dd dir="ltr">@accountMobile</dd>
+                        </div>
+                        @if (!string.IsNullOrEmpty(accountPassword))
+                        {
+                            <div>
+                                <dt>رمز ورود</dt>
+                                <dd class="od-pass" dir="ltr">@accountPassword</dd>
+                            </div>
+                        }
+                    </dl>
+                    <p class="small mb-2 mt-2">
+                        @if (string.IsNullOrEmpty(accountPassword))
+                        {
+                            @:رمز ورود به همین شماره پیامک شد.
+                        }
+                        else
+                        {
+                            @:پیامک نرسید. همین رمز را برای ورود نگه دارید و بعد از ورود عوض کنید.
+                        }
+                    </p>
+                    <a class="btn-outline-store" href="@Url.Action("Login","ShopAccount", new { company })">ورود به حساب</a>
+                </div>
             }
-            @if (ok && Model != null && Model.Items.Any(i => i.IsDigital))
+            @if (ok && Model != null && Model.Items != null && Model.Items.Any(i => i.IsDigital))
             {
-                <p class="mt-3"><i class="bi bi-collection-play"></i> کتاب‌ها، دوره‌ها و فایل‌های این سفارش در «کتابخانه من» آماده‌اند.</p>
-                <a class="btn-store mt-2" href="@Url.Action("Library","ShopAccount", new { company })"><i class="bi bi-collection-play"></i> کتابخانه من</a>
+                <p class="mt-3 mb-0"><i class="bi bi-collection-play"></i> فایل‌های این سفارش در کتابخانه حساب شماست.</p>
             }
-            else
-            {
-                <a class="btn-store mt-3" href="@Url.Action("Index","Shop", new { company })">بازگشت به فروشگاه</a>
-            }
-            <a class="btn-outline-store mt-3" href="@Url.Action("Orders","ShopAccount", new { company })">سفارش‌های من</a>
-            @if (ok && Model != null && !string.IsNullOrWhiteSpace(Model.TrackingCode))
-            {
-                <p class="mt-3 small">کد رهگیری مرسوله: <strong dir="ltr">@Model.TrackingCode</strong></p>
-            }
+            <div class="od-actions">
+                @if (ok && Model != null && Model.Items != null && Model.Items.Any(i => i.IsDigital))
+                {
+                    <a class="btn-store" href="@Url.Action("Library","ShopAccount", new { company })"><i class="bi bi-collection-play"></i> کتابخانه من</a>
+                }
+                <a class="btn-store" href="@Url.Action("Orders","ShopAccount", new { company })">سفارش‌های من</a>
+                <a class="btn-outline-store" href="@Url.Action("Index","Shop", new { company })">بازگشت به فروشگاه</a>
+            </div>
         </div>
     </div>
 </section>

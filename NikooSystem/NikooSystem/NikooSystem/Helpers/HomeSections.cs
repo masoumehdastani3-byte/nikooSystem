@@ -80,9 +80,9 @@ namespace NikooSystem.Helpers
             },
             new HomeSectionType
             {
-                Id = "faq", Name = "پرسش‌های پرتکرار", Icon = "bi-question-circle", Hint = "پرسش و پاسخ به شکل آکاردئونی", HasTitle = true,
+                Id = "faq", Name = "پرسش‌های پرتکرار", Icon = "bi-question-circle", Hint = "سؤال و جواب صفحه اول؛ از منوی پرسش‌های پرتکرار ویرایش می‌شود", HasTitle = true,
                 Kinds = new[] { SiteKinds.Shop, SiteKinds.Digital, SiteKinds.Content, SiteKinds.Repair },
-                ItemsHint = "هر خط یک پرسش: «پرسش | پاسخ». در فروشگاه اگر خالی بماند، پرسش‌های ارسال، پرداخت و پیگیری از روی تنظیمات فروشگاه ساخته می‌شود.",
+                ItemsHint = "پرسش‌ها از منوی «پرسش‌های پرتکرار» اضافه و ویرایش می‌شوند. اگر هیچ پرسشی ثبت نشود، در فروشگاه پرسش‌های ارسال، پرداخت و پیگیری از روی تنظیمات فروشگاه ساخته می‌شود.",
                 ItemsSample = "هزینه ارسال چقدر است؟ | برای خریدهای بالای یک میلیون تومان رایگان است."
             },
             new HomeSectionType
@@ -260,7 +260,17 @@ namespace NikooSystem.Helpers
                     clean.LinkUrl = IsSafeUrl(sec.LinkUrl) ? sec.LinkUrl.Trim() : null;
                 }
                 if (type.ItemsHint != null)
-                    clean.Items = CleanItems(sec.Items);
+                {
+                    // پرسش‌ها از صفحه خودش ذخیره می‌شوند؛ ذخیره چیدمان نباید فهرست را پاک کند
+                    if (type.Id == "faq" && string.IsNullOrWhiteSpace(sec.Items))
+                    {
+                        var prev = (LayoutOf(existing).HomeSections ?? new List<StoreHomeSection>())
+                            .FirstOrDefault(s => s != null && s.Type == "faq");
+                        clean.Items = prev == null ? null : prev.Items;
+                    }
+                    else
+                        clean.Items = CleanItems(sec.Items);
+                }
                 result.Add(clean);
             }
 
@@ -272,6 +282,44 @@ namespace NikooSystem.Helpers
         }
 
         public const int MaxItems = 12;
+
+        /// <summary>پرسش و پاسخ‌های ذخیره‌شده. خط «پرسش | پاسخ»، یا پرسش و پاسخی که با «؟» در یک خط آمده‌اند، یا دو خط پشت‌سرهم.</summary>
+        public static List<string[]> FaqPairs(string items)
+        {
+            var lines = (items ?? "").Replace("\r", "").Split('\n')
+                .Select(line => (line ?? "").Trim())
+                .Where(line => line.Length > 0)
+                .Take(MaxItems * 2)
+                .ToList();
+            var parsed = lines.Select(SplitFaqLine).Where(pair => pair[0].Length > 0).ToList();
+            if (parsed.Count >= 2 && parsed.All(pair => pair[1].Length == 0) && parsed.Any(pair => pair[0].IndexOf('؟') < 0))
+            {
+                var paired = new List<string[]>();
+                for (var i = 0; i + 1 < parsed.Count && paired.Count < MaxItems; i += 2)
+                    paired.Add(new[] { parsed[i][0], parsed[i + 1][0] });
+                if (parsed.Count % 2 == 1 && paired.Count < MaxItems)
+                    paired.Add(new[] { parsed[parsed.Count - 1][0], "" });
+                return paired;
+            }
+            return parsed.Take(MaxItems).ToList();
+        }
+
+        private static string[] SplitFaqLine(string text)
+        {
+            var pipeAt = text.IndexOf('|');
+            if (pipeAt < 0) pipeAt = text.IndexOf('｜');
+            if (pipeAt < 0) pipeAt = text.IndexOf('¦');
+            if (pipeAt > 0 && pipeAt < text.Length - 1)
+                return new[] { text.Substring(0, pipeAt).Trim(), text.Substring(pipeAt + 1).Trim() };
+            var mark = text.IndexOf('؟');
+            if (mark > 0 && mark < text.Length - 1)
+            {
+                var answer = text.Substring(mark + 1).Trim().TrimStart(':', '：', '-', '–', '—', '|', ' ').Trim();
+                if (answer.Length > 0)
+                    return new[] { text.Substring(0, mark + 1).Trim(), answer };
+            }
+            return new[] { text.Trim(), "" };
+        }
 
         /// <summary>ردیف‌های غیرخالی بخش، هر کدام با ستون‌های جداشده با «|» (ستون‌های کم‌تر از <paramref name="columns"/> خالی برمی‌گردند)</summary>
         public static List<string[]> ItemsOf(string items, int columns)

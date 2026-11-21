@@ -24,6 +24,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# npm and npx write warnings to stderr. Those are not failures.
+$PSNativeCommandUseErrorActionPreference = $false
 . (Join-Path $PSScriptRoot 'db.ps1')
 $site = (Resolve-Path (Join-Path $PSScriptRoot '..\..\NikooSystem')).Path
 $iisExpress = Join-Path $env:ProgramFiles 'IIS Express\iisexpress.exe'
@@ -32,6 +34,8 @@ $connectionString = Get-NikooConnectionString $site
 if (-not (Test-Path (Join-Path $site 'bin\NikooSystem.dll'))) { throw 'Build the NikooSystem project first.' }
 Push-Location $PSScriptRoot
 try {
+    # Continue: npm prints warnings on stderr, and Stop would treat that warning as a failed command.
+    $ErrorActionPreference = 'Continue'
     if (-not (Test-Path 'node_modules\playwright-core')) {
         npm install --no-fund --no-audit
         if ($LASTEXITCODE) { throw 'npm install failed.' }
@@ -39,6 +43,7 @@ try {
     # Playwright encodes the recordings with its own small ffmpeg build; the browser itself is the installed Edge.
     npx playwright-core install ffmpeg
     if ($LASTEXITCODE) { throw 'Installing the Playwright ffmpeg helper failed.' }
+    $ErrorActionPreference = 'Stop'
 }
 finally { Pop-Location }
 
@@ -58,8 +63,10 @@ try {
     $env:TUTORIAL_PASSWORD = $Password
     Push-Location $PSScriptRoot
     try {
-        node @nodeArgs | ForEach-Object {
-            $parts = $_ -split "`t"
+        $ErrorActionPreference = 'Continue'
+        node @nodeArgs 2>&1 | ForEach-Object {
+            $line = "$_"
+            $parts = $line -split "`t"
             if ($parts.Count -eq 5 -and $parts[0] -eq 'RECORDED') {
                 Invoke-NikooQuery $connectionString @'
 UPDATE [dbo].[TutorialVideos] SET [VideoFile] = @file, [Fingerprint] = @fingerprint, [RecordedAt] = @recordedAt WHERE [Page] = @page;

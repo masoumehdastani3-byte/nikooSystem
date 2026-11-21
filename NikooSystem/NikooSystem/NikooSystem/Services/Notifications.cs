@@ -22,7 +22,7 @@ namespace NikooSystem.Services
                 .Line("مبلغ", order.Amount.ToToman() + (paid ? " — پرداخت شد ✅" : " — بدون پرداخت آنلاین"))
                 .Line("مشتری", Person(order.CustomerName, order.CustomerMobile))
                 .Line("آدرس", BaleNotifier.Clip(order.CustomerAddress, 200))
-                .Line("اقلام", Items(order.Items.Select(i => i.Title + " × " + i.Quantity.ToFa())))
+                .Line("اقلام", Items(order.Items.Select(i => ProductChoices.WithChoice(i.Title, i.Choice) + " × " + i.Quantity.ToFa())))
                 .Line("کد پیگیری پرداخت", order.RefId?.ToString(CultureInfo.InvariantCulture));
             BaleNotifier.Notify(code, NotifyEvent.Order, text.ToString(), "/ShopAdmin/" + code + "/OrderDetails/" + order.Id);
         }
