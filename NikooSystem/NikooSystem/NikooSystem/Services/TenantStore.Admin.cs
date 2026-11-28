@@ -13,7 +13,7 @@ namespace NikooSystem.Services
         /// <summary>The sample sites linked from the main site; they cannot be deleted from the panel.</summary>
         public static readonly IReadOnlyCollection<string> DemoCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            "GENERAL", "FASHION", "GROCERY", "DIGITAL", "ACADEMY", "BOOKS", "NEWS", "COMPANY", "CLINIC", "SALON", "CONSULT", "CLUB", "SCHOOL", "CAFE", "REPAIR"
+            "GENERAL", "FASHION", "GROCERY", "DIGITAL", "ACADEMY", "BOOKS", "NEWS", "COMPANY", "CLINIC", "SALON", "CONSULT", "CLUB", "SCHOOL", "CAFE", "REPAIR", "BOND"
         };
 
         public static bool IsDemo(string companyCode) => companyCode != null && DemoCodes.Contains(companyCode);
@@ -42,7 +42,8 @@ namespace NikooSystem.Services
             { "school", "SCHOOL" },
             { "club", "CLUB" },
             { "cafe", "CAFE" },
-            { "repair", "REPAIR" }
+            { "repair", "REPAIR" },
+            { "bond", "BOND" }
         };
 
         /// <summary>The store whatever its state (suspended or expired ones included).</summary>

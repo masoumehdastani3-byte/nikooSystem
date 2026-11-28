@@ -1,0 +1,48 @@
+@model CoachMember
+@{
+    Layout = "~/Views/Shared/_CoachLayout.cshtml";
+    ViewBag.Title = "پیشرفت";
+    var company = (string)ViewBag.CompanyCode;
+    var score = (CoachScore)ViewBag.Score;
+    var recent = (List<CoachCheckIn>)ViewBag.Recent ?? new List<CoachCheckIn>();
+    var plan = (CoachDayPlan)ViewBag.Plan;
+}
+<section class="coach-card">
+    <p class="coach-kicker">@CoachProgram.GoalText(Model.Goal)</p>
+    <h1>سه امتیاز، جدا از هم</h1>
+    <p>@score.Line تا امروز @score.Days.ToFa() تمرین ثبت شده است.</p>
+    @Meter("رشد فردی", "بودن، اسم احساس، و سهم خودتان", score.Self)
+    @Meter("مهارت حرف زدن", "شنیدن، خواهش روشن، و آشتی کوچک", score.Skill)
+    @Meter("کیفیت رابطه", "تشکر، نزدیک شدن، و دعوای کمتر", score.Bond)
+    <p>هر نمره از دو جواب شما می‌آید: تمرین را کردید یا نه، و بعدش حالتان چطور بود. مثلاً امروز دعوا نشد، جمله را نوشتید و «بله» زدید؛ این روز صفر نیست. اگر نمره پایین بیاید، تمرین فردا کوتاه‌تر می‌شود.</p>
+    @if (plan != null && !plan.Finished)
+    {
+        <a class="coach-btn" href="@Url.Action("CoachToday", "Shop", new { company })">برگشت به امروز</a>
+    }
+</section>
+@if (recent.Any())
+{
+    <section class="coach-card">
+        <h2>یادداشت‌های خودتان</h2>
+        <p>این فهرست فقط برای شماست و در پنل میزبان نشان داده نمی‌شود.</p>
+        @foreach (var row in recent)
+        {
+            <article class="coach-week">
+                <strong>هفته @row.Week.ToFa() · روز @row.Day.ToFa()</strong>
+                <p>@(string.IsNullOrWhiteSpace(row.Note) ? "بدون یادداشت" : row.Note)</p>
+                @if (!string.IsNullOrWhiteSpace(row.Reply))
+                {
+                    <p>@(row.FromAi ? "نکته هوش مصنوعی: " : "نکته تمرین: ")@row.Reply</p>
+                }
+            </article>
+        }
+    </section>
+}
+
+@helper Meter(string title, string text, int value)
+{
+    <div class="coach-meter">
+        <span><strong>@title</strong> — @text — @value.ToFa() از ۱۰۰</span>
+        <div class="coach-bar"><i style="width:@(value)%"></i></div>
+    </div>
+}

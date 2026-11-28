@@ -187,6 +187,20 @@
             </table>
         </div>
     }
+    else if (kind.IsCoach)
+    {
+        <div class="row g-2 mb-3 dash-stats">
+            <div class="col-6 col-lg-3">@StatCard("bi-people", "اعضا", ((int)ViewBag.MemberCount).ToFa(), Url.Action("CoachMembers", "ShopAdmin", new { company }))</div>
+            <div class="col-6 col-lg-3">@StatCard("bi-calendar-check", "دوره باز", ((int)ViewBag.ActivePackages).ToFa(), Url.Action("CoachMembers", "ShopAdmin", new { company }))</div>
+            <div class="col-6 col-lg-3">@StatCard("bi-journal-check", "ثبت امروز", ((int)ViewBag.CheckInsToday).ToFa(), Url.Action("CoachProgram", "ShopAdmin", new { company }))</div>
+            <div class="col-6 col-lg-3">@StatCard("bi-shield", "توقف ایمنی", ((int)ViewBag.StoppedCount).ToFa(), Url.Action("CoachMembers", "ShopAdmin", new { company }))</div>
+        </div>
+        <div class="panel-card mb-3">
+            <h5>هم‌قدم</h5>
+            <p class="mb-2">تمرین روزانه، سه امتیاز، و خرید دوره از سایت برنامه انجام می‌شود. یادداشت خصوصی اعضا در این پنل نیست.</p>
+            <a class="btn-store" href="@Url.Action("CoachProgram", "ShopAdmin", new { company })">تمرین‌ها و قیمت</a>
+        </div>
+    }
     else if (kind.IsMenu)
     {
         var calls = (List<WaiterCall>)ViewBag.RecentCalls ?? new List<WaiterCall>();
@@ -289,7 +303,7 @@
     {
         <details class="panel-card ob-checklist dash-setup mb-0">
             <summary class="d-flex justify-content-between align-items-center gap-2">
-                <span>آماده‌سازی @(kind.IsMenu ? "منو" : kind.IsContent ? "سایت" : kind.IsCampus ? "سایت" : kind.IsBooking ? "سایت" : "فروشگاه") — @doneCount از @required.Count</span>
+                <span>آماده‌سازی @(kind.IsCoach ? "برنامه" : kind.IsMenu ? "منو" : kind.IsContent ? "سایت" : kind.IsCampus ? "سایت" : kind.IsBooking ? "سایت" : "فروشگاه") — @doneCount از @required.Count</span>
                 <span class="progress dash-setup-bar"><span class="progress-bar bg-success" style="width:@(percent)%"></span></span>
             </summary>
             <ul>

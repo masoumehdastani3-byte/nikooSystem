@@ -20,6 +20,8 @@ namespace NikooSystem.Controllers
         protected override void OnActionExecuting(ActionExecutingContext filterContext)
         {
             base.OnActionExecuting(filterContext);
+            if (filterContext.Result == null && Kind != null && Kind.IsCoach && !CoachOpen(filterContext.ActionDescriptor.ActionName))
+                filterContext.Result = ToAction("Index");
             if (filterContext.Result == null && Kind.IsContent)
                 ViewBag.Breaking = TenantStore.TopPosts(CompanyCode, 6, "breaking");
         }
@@ -32,6 +34,7 @@ namespace NikooSystem.Controllers
             ViewBag.Categories = TenantStore.GetCategories(CompanyCode).Where(c => c.IsActive && c.ParentId == null).ToList();
             ViewBag.Gallery = TenantStore.GetGallery(CompanyCode).Take(6).ToList();
             SeoHome();
+            if (Kind.IsCoach) return CoachHome();
             if (Kind.IsCampus) return CampusHome();
             if (Kind.IsBooking) return BookingHome();
             if (Kind.IsMenu) return MenuHome();

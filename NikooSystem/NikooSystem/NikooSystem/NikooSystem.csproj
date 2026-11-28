@@ -211,11 +211,13 @@
     <Compile Include="Controllers\ShopAdminController.Subscription.cs" />
     <Compile Include="Controllers\ShopAdminController.Menu.cs" />
     <Compile Include="Controllers\ShopAdminController.Repair.cs" />
+    <Compile Include="Controllers\ShopAdminController.Coach.cs" />
     <Compile Include="Controllers\ShopAdminController.Barcodes.cs" />
     <Compile Include="Controllers\ShopBaseController.cs" />
     <Compile Include="Controllers\ShopController.cs" />
     <Compile Include="Controllers\ShopController.Menu.cs" />
     <Compile Include="Controllers\ShopController.Repair.cs" />
+    <Compile Include="Controllers\ShopController.Coach.cs" />
     <Compile Include="Controllers\ShopController.Booking.cs" />
     <Compile Include="Controllers\ShopController.Campus.cs" />
     <Compile Include="Controllers\ShopController.Seo.cs" />
@@ -233,6 +235,7 @@
     <Compile Include="Helpers\HomeSections.cs" />
     <Compile Include="Helpers\ProductChoices.cs" />
     <Compile Include="Helpers\SiteKinds.cs" />
+    <Compile Include="Helpers\CoachProgram.cs" />
     <Compile Include="Helpers\Seo.cs" />
     <Compile Include="Helpers\SeoPages.cs" />
     <Compile Include="Helpers\PlatformModules.cs" />
@@ -260,6 +263,7 @@
     <Compile Include="Models\Store\StoreModels.cs" />
     <Compile Include="Models\Store\MenuModels.cs" />
     <Compile Include="Models\Store\RepairModels.cs" />
+    <Compile Include="Models\Store\CoachModels.cs" />
     <Compile Include="Models\Store\PanelUserModels.cs" />
     <Compile Include="Models\Store\StoreImageFit.cs" />
     <Compile Include="Models\StorageModels.cs" />
@@ -284,7 +288,10 @@
     <Compile Include="Services\Data\NikooTables.cs" />
     <Compile Include="Services\Data\SqlFilter.cs" />
     <Compile Include="Services\SiteStore.cs" />
+    <Compile Include="Services\CoachStore.cs" />
+    <Compile Include="Services\CoachAi.cs" />
     <Compile Include="Services\BaleNotifier.cs" />
+    <Compile Include="Services\CoachBale.cs" />
     <Compile Include="Services\Notifications.cs" />
     <Compile Include="Services\SupportDesk.cs" />
     <Compile Include="Services\VisitStats.cs" />
@@ -412,6 +419,7 @@
     <Content Include="Content\storefront-home.css" />
     <Content Include="Content\storefront-booking.css" />
     <Content Include="Content\storefront-repair.css" />
+    <Content Include="Content\coach.css" />
     <Content Include="Content\booking.js" />
     <Content Include="Content\admin-booking.css" />
     <Content Include="Content\support.css" />
@@ -466,6 +474,17 @@
     <Content Include="Views\Shop\CampusHome.cshtml" />
     <Content Include="Views\Shop\Menu.cshtml" />
     <Content Include="Views\Shop\RepairHome.cshtml" />
+    <Content Include="Views\Shop\CoachHome.cshtml" />
+    <Content Include="Views\Shop\CoachStart.cshtml" />
+    <Content Include="Views\Shop\CoachEnter.cshtml" />
+    <Content Include="Views\Shop\CoachSafety.cshtml" />
+    <Content Include="Views\Shop\CoachHold.cshtml" />
+    <Content Include="Views\Shop\CoachIntake.cshtml" />
+    <Content Include="Views\Shop\CoachMirror.cshtml" />
+    <Content Include="Views\Shop\CoachToday.cshtml" />
+    <Content Include="Views\Shop\CoachBale.cshtml" />
+    <Content Include="Views\Shop\CoachProgress.cshtml" />
+    <Content Include="Views\Shop\CoachBuy.cshtml" />
     <Content Include="Views\Shop\RepairRequest.cshtml" />
     <Content Include="Views\Shop\RepairTrack.cshtml" />
     <Content Include="Views\Shop\RepairTicket.cshtml" />
@@ -548,6 +567,9 @@
     <Content Include="Views\ShopAdmin\ProductBarcodes.cshtml" />
     <Content Include="Views\ShopAdmin\WaiterCalls.cshtml" />
     <Content Include="Views\ShopAdmin\Repairs.cshtml" />
+    <Content Include="Views\ShopAdmin\CoachProgram.cshtml" />
+    <Content Include="Views\ShopAdmin\CoachExercise.cshtml" />
+    <Content Include="Views\ShopAdmin\CoachMembers.cshtml" />
     <Content Include="Views\ShopAdmin\NewRepair.cshtml" />
     <Content Include="Views\ShopAdmin\RepairDetails.cshtml" />
     <Content Include="Views\ShopAdmin\PrintRepair.cshtml" />
@@ -580,6 +602,7 @@
     <Content Include="Views\ShopAdmin\EditCollection.cshtml" />
     <Content Include="Views\ShopAdmin\PageLayout.cshtml" />
     <Content Include="Views\ShopAdmin\_PageSection.cshtml" />
+    <Content Include="Views\ShopAdmin\Faqs.cshtml" />
     <Content Include="Views\Signup\Index.cshtml" />
     <Content Include="Views\Signup\Login.cshtml" />
     <Content Include="Views\Signup\ChooseStore.cshtml" />
@@ -591,6 +614,7 @@
     <Content Include="Views\ShopAccount\Learn.cshtml" />
     <Content Include="Views\ShopAccount\_AccountNav.cshtml" />
     <Content Include="Views\Shared\_StoreLayout.cshtml" />
+    <Content Include="Views\Shared\_CoachLayout.cshtml" />
     <Content Include="Views\Shared\_RepairStatement.cshtml" />
     <Content Include="Views\Shared\_StoreProductCard.cshtml" />
     <Content Include="Views\Shared\_NextPage.cshtml" />

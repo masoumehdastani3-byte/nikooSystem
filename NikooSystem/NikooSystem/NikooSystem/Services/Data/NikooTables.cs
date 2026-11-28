@@ -270,6 +270,26 @@ namespace NikooSystem.Services.Data
             .Index("IX_SmsPurchases_CompanyCode", "CompanyCode")
             .Index("IX_SmsPurchases_Authority", "Authority");
 
+        public static readonly EntityMap<CoachExercise> CoachExercises = Store<CoachExercise>("CoachExercises")
+            .Text("Title", 160).Text("Axis", 12)
+            .UniqueIndex("IX_CoachExercises_Day", "CompanyCode", "Week", "Day");
+
+        public static readonly EntityMap<CoachMember> CoachMembers = Store<CoachMember>("CoachMembers")
+            .Text("Safety", 12).Text("Goal", 12).Text("Tension", 12).Text("Comfort", 12).Text("Practice", 12)
+            .Text("Stage", 12).Text("Timing", 12).Text("Pattern", 12).Text("History", 12)
+            .Text("Lens", 12).Text("Control", 12).Text("Load", 12)
+            .Text("PayAuthority", 80).Text("PayRef", 40)
+            .Text("BaleLinkCode", 12).Text("BaleStep", 12).Text("BaleDone", 8).Text("BaleMoment", 12)
+            .UniqueIndex("IX_CoachMembers_Customer", "CompanyCode", "CustomerId")
+            .Index("IX_CoachMembers_BaleChat", "BaleChatId")
+            .Index("IX_CoachMembers_BaleCode", "BaleLinkCode");
+
+        public static readonly EntityMap<CoachSettings> CoachSettings = Store<CoachSettings>("CoachSettings");
+
+        public static readonly EntityMap<CoachCheckIn> CoachCheckIns = Store<CoachCheckIn>("CoachCheckIns")
+            .Text("Axis", 12).Text("Done", 8).Text("Moment", 12)
+            .UniqueIndex("IX_CoachCheckIns_Day", "CompanyCode", "CustomerId", "Week", "Day");
+
         public static readonly EntityMap<SmsLog> SmsLogs = new EntityMap<SmsLog>("SmsLogs", "Id")
             .Text("CompanyCode", 40).Text("Mobile", 20).Text("Kind", 20)
             .Index("IX_SmsLogs_CompanyCode", "CompanyCode")
@@ -283,7 +303,8 @@ namespace NikooSystem.Services.Data
             Appointments, Classes, Enrollments, Facilities, FacilityBookings, LedgerAccounts, JournalEntries,
             PurchaseInvoices, SalesInvoices, StockMoves, GoodsItems, FixedAssets, DocumentTypes, CashTransactions, Parties, BankAccounts, DetailAccounts, Carts, SiteProducts, SiteOrders, PaymentClients, HubPayments, SiteSettings, SiteMessages,
             SiteFaqs, SiteTestimonials, SitePosts, Tutorials, TutorialVideos, NotifySettings, BaleRecipients,
-            SupportTickets, SupportMessages, SupportBaleLinks, SiteVisits, SiteVisitIps, StoragePurchases, SmsPurchases, SmsLogs
+            SupportTickets, SupportMessages, SupportBaleLinks, SiteVisits, SiteVisitIps, StoragePurchases, SmsPurchases, SmsLogs,
+            CoachExercises, CoachMembers, CoachSettings, CoachCheckIns
         };
 
         /// <summary>Tables holding one store's data; their rows are removed when the store is deleted.</summary>
@@ -293,7 +314,8 @@ namespace NikooSystem.Services.Data
             Orders, ReturnRequests, Reviews, Posts, PostComments, ContactMessages, WaiterCalls, RepairJobs, Services, Staff, TimeOffs, Appointments,
             Classes, Enrollments, Facilities, FacilityBookings, LedgerAccounts, JournalEntries,
             PurchaseInvoices, SalesInvoices, StockMoves, GoodsItems, FixedAssets, DocumentTypes, CashTransactions, Parties, BankAccounts, DetailAccounts, Carts,
-            NotifySettings, BaleRecipients, SupportTickets, SupportMessages, SupportBaleLinks, SiteVisits, SiteVisitIps
+            NotifySettings, BaleRecipients, SupportTickets, SupportMessages, SupportBaleLinks, SiteVisits, SiteVisitIps,
+            CoachExercises, CoachMembers, CoachSettings, CoachCheckIns
         };
 
         static NikooTables()

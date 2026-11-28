@@ -143,6 +143,17 @@ namespace NikooSystem.Controllers
             ViewBag.DashboardPins = ResolveDashboardPins();
             ViewBag.Checklist = BuildChecklist();
             ViewBag.Visits = VisitStats.Report(CompanyCode);
+            if (Kind.IsCoach)
+            {
+                CoachStore.Ensure(CompanyCode);
+                var members = CoachStore.Members(CompanyCode);
+                ViewBag.MemberCount = members.Count;
+                ViewBag.ActivePackages = members.Count(NikooSystem.Helpers.CoachProgram.PackageOpen);
+                ViewBag.StoppedCount = members.Count(m => m.Safety == "stopped");
+                ViewBag.CheckInsToday = CoachStore.CheckInsToday(CompanyCode);
+                ViewBag.UnreadMessages = TenantStore.CountUnreadMessages(CompanyCode);
+                return View();
+            }
             if (Kind.IsContent)
             {
                 ViewBag.PostCount = TenantStore.CountPosts(CompanyCode);
@@ -376,6 +387,25 @@ namespace NikooSystem.Controllers
                 {
                     Title = "اتصال درگاه پرداخت زرین‌پال",
                     Hint = "برای تعمیرگاه اختیاری است؛ دریافت نقد و کارت از صفحه برگه انجام می‌شود.",
+                    Done = s.EnablePayment && TenantProvisioningService.HasValidMerchant(s),
+                    Optional = true,
+                    Url = SetupUrl(4)
+                });
+            }
+            else if (Kind.IsCoach)
+            {
+                items.Add(new SetupChecklistItem
+                {
+                    Title = "قیمت دوره ۸ هفته",
+                    Hint = "اگر صفر بماند، فروش آنلاین بسته است و دسترسی را می‌توانید برای هر عضو دستی باز کنید.",
+                    Done = CoachStore.Price(CompanyCode) > 0,
+                    Optional = true,
+                    Url = Url.Action("CoachProgram", new { company = CompanyCode })
+                });
+                items.Add(new SetupChecklistItem
+                {
+                    Title = "درگاه پرداخت دوره",
+                    Hint = "پرداخت دوره به حساب زرین‌پال خود برنامه می‌رود. بدون درگاه، هفته اول باز می‌ماند.",
                     Done = s.EnablePayment && TenantProvisioningService.HasValidMerchant(s),
                     Optional = true,
                     Url = SetupUrl(4)

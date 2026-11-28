@@ -1,0 +1,51 @@
+@model List<CoachMemberRow>
+@{
+    Layout = "~/Views/Shared/_ShopAdminLayout.cshtml";
+    ViewBag.Title = "اعضای برنامه";
+    var company = (string)ViewBag.CompanyCode;
+}
+<div class="mb-3">
+    <h2 class="mb-1">اعضا</h2>
+    <p class="text-muted small mb-0">یادداشت روزانه و متن ارزیابی اینجا نیست. این فهرست برای دسترسی و ایمنی است، نه برای نظارت بر رابطه یا مقایسه دو نفر.</p>
+</div>
+<div class="panel-card">
+    <table class="table align-middle table-sm mb-0">
+        <thead><tr><th>نام</th><th>موبایل</th><th>تمرین ثبت‌شده</th><th>دوره</th><th>ایمنی</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var row in Model)
+            {
+                <tr>
+                    <td>@row.Name</td>
+                    <td>@row.Mobile</td>
+                    <td>@row.Done.ToFa()</td>
+                    <td>@(row.Package ? "باز تا " + row.Until.Value.ToShamsi() : "هفته اول")</td>
+                    <td>@(row.Safety == "stopped" ? "متوقف" : row.Safety == "clear" ? "عادی" : "ناتمام")</td>
+                    <td class="d-flex gap-2">
+                        @if (row.Safety != "stopped")
+                        {
+                            using (Html.BeginForm("GrantCoach", "ShopAdmin", new { company }, FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="customerId" value="@row.CustomerId" />
+                                <button class="btn-store btn-sm" type="submit">باز کردن دوره</button>
+                            }
+                        }
+                        else
+                        {
+                            using (Html.BeginForm("ResumeCoach", "ShopAdmin", new { company }, FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="customerId" value="@row.CustomerId" />
+                                <button class="btn-outline-store btn-sm" type="submit">بازگشت، اگر توقف اشتباه بود</button>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr class="admin-empty-row"><td colspan="6">هنوز عضوی شروع نکرده است.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

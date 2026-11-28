@@ -115,13 +115,15 @@ namespace NikooSystem.Services
                 TenantStore.SeedNewTenant(code, type.Id, s =>
                 {
                     s.StoreName = storeName;
-                    s.Tagline = type.Name;
-                    s.About = storeName + " فروشگاه آنلاین " + type.Name + " است. این متن را از پنل مدیریت ویرایش کنید.";
+                    s.Tagline = type.Kind == SiteKinds.Coach ? "کوچ هوشمند رشد رابطه" : type.Name;
+                    s.About = type.Kind == SiteKinds.Coach
+                        ? storeName + " برنامه روزانه گفتگو و تفاهم است. درمان یا تشخیص بالینی نیست. این متن را از پنل ویرایش کنید."
+                        : storeName + " فروشگاه آنلاین " + type.Name + " است. این متن را از پنل مدیریت ویرایش کنید.";
                     s.Phone = tenant.OwnerMobile;
                     s.Email = tenant.OwnerEmail;
                     s.Address = "";
                     s.LogoUrl = null;
-                    s.FooterText = "© " + storeName;
+                    s.FooterText = type.Kind == SiteKinds.Coach ? storeName + " — تمرین گفتگو، بدون قضاوت" : "© " + storeName;
                     s.LayoutStyle = template.Id;
                     s.PrimaryColor = template.PrimaryColor;
                     s.SecondaryColor = template.SecondaryColor;

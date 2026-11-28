@@ -46,6 +46,7 @@ namespace NikooSystem.Services
                 case "club": Club(seed, code); break;
                 case "cafe": Cafe(seed, code); break;
                 case "repair": RepairShop(seed, code); break;
+                case "bond": Bond(seed, code); break;
                 default: Gadgets(seed, code); break;
             }
             customize?.Invoke(seed.Settings);
@@ -636,6 +637,12 @@ namespace NikooSystem.Services
                 add("درباره ما", shop + "/Page/about");
                 add("تماس با ما", shop + "/Contact");
             }
+            else if (kind == SiteKinds.Coach)
+            {
+                add("شروع", shop + "/CoachStart");
+                add("تمرین امروز", shop + "/CoachToday");
+                add("پیشرفت", shop + "/CoachProgress");
+            }
             else if (kind == SiteKinds.Repair)
             {
                 add("درخواست تعمیر", shop + "/RepairRequest");
@@ -656,7 +663,7 @@ namespace NikooSystem.Services
             items.Add(new StoreMenuItem
             {
                 Id = items.Count + 1,
-                Title = kind == SiteKinds.Menu ? "شرایط استفاده" : kind == SiteKinds.Repair ? "قوانین پذیرش" : kind == SiteKinds.Content ? "حریم خصوصی" : kind == SiteKinds.Booking ? "قوانین نوبت‌دهی" : kind == SiteKinds.Campus ? (storeType == "school" ? "قوانین کلاس" : "قوانین کلاس و رزرو") : "شرایط فروش",
+                Title = kind == SiteKinds.Coach ? "حریم برنامه" : kind == SiteKinds.Menu ? "شرایط استفاده" : kind == SiteKinds.Repair ? "قوانین پذیرش" : kind == SiteKinds.Content ? "حریم خصوصی" : kind == SiteKinds.Booking ? "قوانین نوبت‌دهی" : kind == SiteKinds.Campus ? (storeType == "school" ? "قوانین کلاس" : "قوانین کلاس و رزرو") : "شرایط فروش",
                 Url = shop + "/Page/terms",
                 SortOrder = 2,
                 Location = "footer"
@@ -666,6 +673,24 @@ namespace NikooSystem.Services
 
         private static List<StorePage> Pages(StoreSettings settings, string kind, string storeType)
         {
+            if (kind == SiteKinds.Coach)
+            {
+                return new List<StorePage>
+                {
+                    new StorePage { Id = 1, Title = "درباره برنامه", Slug = "about", BodyHtml = "<p>" + HttpUtility.HtmlEncode(settings.About) + "</p><p>یادداشت تمرین فقط برای خود عضو است و برای مقایسه یا نظارت نشان داده نمی‌شود.</p>" },
+                    new StorePage { Id = 2, Title = "تماس", Slug = "contact", BodyHtml = ContactPageHtml(settings) },
+                    new StorePage
+                    {
+                        Id = 3,
+                        Title = "حریم برنامه",
+                        Slug = "terms",
+                        BodyHtml = "<ul><li>این برنامه درمان، تشخیص، یا جایگزین مشاوره تخصصی نیست.</li>"
+                            + "<li>اگر ایمنی در خطر باشد، مسیر تمرین متوقف می‌شود.</li>"
+                            + "<li>اشتراک تمرین با همسر اختیاری است و پیش‌فرض، حریم فردی است.</li>"
+                            + "<li>یادداشت روزانه در فهرست پنل میزبان دیده نمی‌شود.</li></ul>"
+                    }
+                };
+            }
             var pages = new List<StorePage>
             {
                 new StorePage { Id = 1, Title = "درباره ما", Slug = "about", BodyHtml = "<p>" + HttpUtility.HtmlEncode(settings.About) + "</p><p>این سایت روی پلتفرم نیکو سیستم آفرین اجرا می‌شود و قابل سفارشی‌سازی کامل است.</p>" },
@@ -751,8 +776,18 @@ namespace NikooSystem.Services
             return pages;
         }
 
+        private static void Bond(TenantSeed seed, string code)
+        {
+            seed.Settings = BaseSettings(code, "هم‌قدم", "کوچ هوشمند رشد رابطه", "#3f6f5b", "#f6f3ee",
+                "رابطه خوب، تمرین کوچک روزانه است", "هر روز ۳ تا ۵ دقیقه، بدون سرزنش", "calm");
+            seed.Settings.About = "هم‌قدم یک برنامه ۸ هفته‌ای برای بهتر شدن گفتگو و تفاهم است. درمان بحران یا تشخیص بالینی نیست.";
+            seed.Settings.FooterText = "هم‌قدم درمانگر نیست. تمرین گفتگو است، بدون قضاوت.";
+            seed.Settings.HeroImageUrl = "";
+        }
+
         private static List<StoreGalleryItem> Gallery(string kind, string storeType)
         {
+            if (kind == SiteKinds.Coach) return new List<StoreGalleryItem>();
             var titles = storeType == "cafe" ? new[] { "سالن کافه", "میزها", "دسر روز" }
                 : storeType == "repair" ? new[] { "میز پذیرش", "تعمیرکار", "قطعات" }
                 : kind == SiteKinds.Content ? new[] { "پروژه اول", "پروژه دوم", "تیم ما" }

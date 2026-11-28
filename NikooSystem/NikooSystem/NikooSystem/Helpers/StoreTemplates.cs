@@ -559,6 +559,49 @@ namespace NikooSystem.Helpers
                 Kicker = "پذیرش محوطه",
                 KickerIcon = "bi-cone-striped",
                 Topbar = "پذیرش خودرو و لوازم · پیگیری با کد · تحویل در محوطه"
+            },
+            new StoreTemplateInfo
+            {
+                Id = "calm",
+                Name = "روشن",
+                Description = "کاغذ گرم و سبز آرام؛ مناسب برنامه روزانه گفتگو",
+                PrimaryColor = "#3f6f5b",
+                SecondaryColor = "#f6f3ee",
+                PreviewGradient = "linear-gradient(135deg,#3f6f5b,#f6f3ee)",
+                Kinds = new[] { SiteKinds.Coach }
+            },
+            new StoreTemplateInfo
+            {
+                Id = "clay",
+                Layout = "calm",
+                Name = "سفال",
+                Description = "گرم و خاکی، بدون رنگ هشدار",
+                PrimaryColor = "#8c5a3c",
+                SecondaryColor = "#f8f1e7",
+                PreviewGradient = "linear-gradient(135deg,#8c5a3c,#f8f1e7)",
+                Kinds = new[] { SiteKinds.Coach }
+            },
+            new StoreTemplateInfo
+            {
+                Id = "dusk",
+                Layout = "calm",
+                Name = "غروب",
+                Description = "آبی تیره آرام برای مطالعه شب",
+                PrimaryColor = "#35556b",
+                SecondaryColor = "#f4f1ea",
+                PreviewGradient = "linear-gradient(135deg,#35556b,#f4f1ea)",
+                Kinds = new[] { SiteKinds.Coach }
+            },
+            new StoreTemplateInfo
+            {
+                Id = "mist",
+                Layout = "calm",
+                Name = "مه",
+                Description = "خاکستری سبز خیلی روشن",
+                PrimaryColor = "#5f6f66",
+                SecondaryColor = "#f7f6f3",
+                PreviewGradient = "linear-gradient(135deg,#5f6f66,#f7f6f3)",
+                Kinds = new[] { SiteKinds.Coach }
             }
         };
 

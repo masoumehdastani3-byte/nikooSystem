@@ -1,0 +1,51 @@
+@{
+    var settings = (StoreSettings)ViewBag.Settings;
+    var company = (string)ViewBag.CompanyCode;
+    var primary = string.IsNullOrWhiteSpace(settings.PrimaryColor) ? "#3f6f5b" : settings.PrimaryColor;
+    var seo = Html.Seo();
+}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewBag.Title ?? CoachProgram.Brand)</title>
+    @if (seo.NoIndex) { <meta name="robots" content="noindex" /> }
+    <meta name="theme-color" content="@primary" />
+    <link href="@Url.Asset("~/Content/coach.css")" rel="stylesheet" />
+    <style>:root { --coach: @primary; } .coach-btn, .coach-bar i { background: var(--coach); } .coach-nav a, .coach-kicker, .coach-quiet { color: var(--coach); }</style>
+</head>
+<body class="coach-body">
+    <div class="coach-wrap">
+        <header class="coach-top">
+            <a class="coach-brand" href="@Url.Action("Index", "Shop", new { company })">
+                <strong>@(string.IsNullOrWhiteSpace(settings.StoreName) ? CoachProgram.Brand : settings.StoreName)</strong>
+                <span>@CoachProgram.Line</span>
+            </a>
+            <nav class="coach-nav">
+                @if (Session["shop_cust_" + company] != null)
+                {
+                    <a href="@Url.Action("CoachToday", "Shop", new { company })">امروز</a>
+                    <a href="@Url.Action("CoachProgress", "Shop", new { company })">پیشرفت</a>
+                    <a href="@Url.Action("CoachBale", "Shop", new { company })">بله</a>
+                    using (Html.BeginForm("CoachLeave", "Shop", new { company }, FormMethod.Post, new { style = "margin:0" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button class="coach-quiet" type="submit">خروج</button>
+                    }
+                }
+                else
+                {
+                    <a href="@Url.Action("CoachEnter", "Shop", new { company })">ورود</a>
+                    <a href="@Url.Action("CoachStart", "Shop", new { company })">شروع</a>
+                }
+            </nav>
+        </header>
+        @Html.FlashMessages()
+        @RenderBody()
+        <footer class="coach-foot">
+            این برنامه درمان، تشخیص، یا جایگزین مشاوره تخصصی نیست. اگر ایمنی شما در خطر است با ۱۱۵ یا اورژانس اجتماعی ۱۲۳ تماس بگیرید.
+        </footer>
+    </div>
+</body>
+</html>

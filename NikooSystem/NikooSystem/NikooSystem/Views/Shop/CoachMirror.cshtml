@@ -1,0 +1,25 @@
+@model CoachMember
+@{
+    Layout = "~/Views/Shared/_CoachLayout.cshtml";
+    ViewBag.Title = "جمع‌بندی";
+    var company = (string)ViewBag.CompanyCode;
+    var picture = CoachProgram.Picture(Model);
+}
+<section class="coach-card">
+    <p class="coach-kicker">حرف شما</p>
+    <h1>از همین‌جا شروع می‌کنیم.</h1>
+    @if (picture == null)
+    {
+        <p>هنوز چیزی ثبت نشده.</p>
+    }
+    else
+    {
+        <p>@picture.Heard</p>
+        <p>@picture.Stance</p>
+        <p>@picture.Start</p>
+    }
+    <p>هشت هفته همان تمرین‌هاست. فقط ترتیبش را با حرف شما چیدیم. به کسی برچسب نمی‌زنیم.</p>
+    <div class="coach-actions">
+        <a class="coach-btn" href="@Url.Action("CoachToday", "Shop", new { company })">شروع تمرین</a>
+    </div>
+</section>

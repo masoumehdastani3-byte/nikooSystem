@@ -1,0 +1,20 @@
+@{
+    Layout = "~/Views/Shared/_CoachLayout.cshtml";
+    ViewBag.Title = "ورود";
+    var company = (string)ViewBag.CompanyCode;
+}
+<section class="coach-card">
+    <h1>ورود</h1>
+    @using (Html.BeginForm("CoachEnter", "Shop", new { company }, FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <label for="mobile">موبایل</label>
+        <input id="mobile" name="mobile" type="text" inputmode="numeric" autocomplete="username" />
+        <label for="password">رمز</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" />
+        <div class="coach-actions">
+            <button class="coach-btn" type="submit">ورود</button>
+            <a class="coach-quiet" href="@Url.Action("CoachStart", "Shop", new { company })">حساب ندارم</a>
+        </div>
+    }
+</section>

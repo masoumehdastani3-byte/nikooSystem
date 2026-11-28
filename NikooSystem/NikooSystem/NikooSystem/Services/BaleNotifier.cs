@@ -310,6 +310,7 @@ namespace NikooSystem.Services
 
         private static async Task HandleMessageAsync(string token, BaleIncoming m)
         {
+            if (await CoachBale.TryHandleAsync(token, m).ConfigureAwait(false)) return;
             var chatId = m.ChatId;
             var name = m.Name;
             var match = CodePattern.Match(LatinDigits((m.Text ?? "").Trim()));

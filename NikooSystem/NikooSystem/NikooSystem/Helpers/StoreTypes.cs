@@ -168,6 +168,16 @@ namespace NikooSystem.Helpers
                 Description = "پذیرش موبایل، لپ‌تاپ، لوازم خانگی و خودرو با کد پیگیری",
                 Icon = "bi-wrench",
                 DefaultTemplate = "bench"
+            },
+            new StoreTypeInfo
+            {
+                Id = "bond",
+                Kind = SiteKinds.Coach,
+                Name = "هم‌قدم؛ کوچ رشد رابطه",
+                NameNoun = "برنامه",
+                Description = "تمرین روزانه گفتگو و تفاهم، با برنامه ۸ هفته و سه امتیاز پیشرفت",
+                Icon = "bi-heart",
+                DefaultTemplate = "calm"
             }
         };
 

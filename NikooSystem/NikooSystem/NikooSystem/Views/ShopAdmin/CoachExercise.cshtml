@@ -1,0 +1,28 @@
+@model CoachExercise
+@{
+    Layout = "~/Views/Shared/_ShopAdminLayout.cshtml";
+    ViewBag.Title = "ویرایش تمرین";
+    var company = (string)ViewBag.CompanyCode;
+    var week = (CoachWeekInfo)ViewBag.Week;
+}
+<h2 class="mb-1">@Model.Title</h2>
+<p class="text-muted small">هفته @week.Number.ToFa()، @week.Theme، روز @Model.Day.ToFa(). محور امتیاز از اینجا عوض نمی‌شود.</p>
+<div class="panel-card">
+    @using (Html.BeginForm("CoachExercise", "ShopAdmin", new { company }, FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.Id)
+        <label class="form-label" for="Title">عنوان</label>
+        @Html.TextBoxFor(m => m.Title, new { @class = "form-control mb-3" })
+        <label class="form-label" for="Instruction">فقط اگر همان موقعیت پیش آمد</label>
+        @Html.TextAreaFor(m => m.Instruction, new { @class = "form-control mb-3", rows = 4 })
+        <label class="form-label" for="IfAlone">آماده‌سازی امروز؛ به پیش آمدن موقعیت وابسته نیست</label>
+        @Html.TextAreaFor(m => m.IfAlone, new { @class = "form-control mb-3", rows = 3 })
+        <label class="form-label" for="Easy">نسخه کوتاه‌تر</label>
+        @Html.TextAreaFor(m => m.Easy, new { @class = "form-control mb-3", rows = 3 })
+        <label class="form-label" for="GoldenRule">قانون امروز</label>
+        @Html.TextAreaFor(m => m.GoldenRule, new { @class = "form-control mb-3", rows = 2 })
+        <button class="btn-store" type="submit">ذخیره</button>
+        <a class="btn-outline-store btn-sm" href="@Url.Action("CoachProgram", "ShopAdmin", new { company })">بازگشت</a>
+    }
+</div>

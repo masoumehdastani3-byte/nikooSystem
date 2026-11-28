@@ -113,6 +113,14 @@ namespace NikooSystem.Helpers
                 section(null, null);
                 add("Messages", "bi-envelope", "پیام‌های تماس", unreadMessages, new[] { "Message" });
             }
+            else if (kind.IsCoach)
+            {
+                section("برنامه", "bi-heart");
+                add("CoachProgram", "bi-journal-text", "تمرین‌های ۸ هفته", 0, new[] { "CoachExercise", "CoachPrice" });
+                add("CoachMembers", "bi-people", "اعضا", 0, new[] { "GrantCoach", "ResumeCoach" });
+                section(null, null);
+                add("Messages", "bi-envelope", "پیام‌های تماس", unreadMessages, new[] { "Message" });
+            }
             else if (kind.IsRepair)
             {
                 section("تعمیرات", "bi-wrench");
@@ -230,6 +238,7 @@ namespace NikooSystem.Helpers
             if (kind.IsBooking) return new[] { "Calendar", "Appointments", "Services", "Staff", "Messages" };
             if (kind.IsMenu) return new[] { "Products", "Categories", "MenuQr", "WaiterCalls", "Settings" };
             if (kind.IsRepair) return new[] { "Repairs", "NewRepair", "Pos", "Payments", "Messages" };
+            if (kind.IsCoach) return new[] { "CoachProgram", "CoachMembers", "Messages", "Settings" };
             if (kind.IsDigital) return new[] { "Products", "Orders", "GrantAccess", "Customers", "Pos", "SaleInvoices" };
             return new[] { "Pos", "Orders", "Products", "SaleInvoices", "Customers", "Inventory" };
         }

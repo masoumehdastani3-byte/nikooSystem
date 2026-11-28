@@ -1,0 +1,21 @@
+@{
+    Layout = "~/Views/Shared/_CoachLayout.cshtml";
+    ViewBag.Title = "شروع";
+    var company = (string)ViewBag.CompanyCode;
+}
+<section class="coach-card">
+    <p class="coach-kicker">شروع فردی</p>
+    <h1>یک نام، یک موبایل، و چند دقیقه در روز.</h1>
+    <p>هر کدام جدا ثبت‌نام می‌کنید. اگر همسرتان هم بیاید، با موبایل خودش شروع می‌کند. نمره او را نمی‌بینید و برنامه نمی‌گوید کدام‌تان بهتر کار کردید.</p>
+    @using (Html.BeginForm("CoachStart", "Shop", new { company }, FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <label for="fullName">نام</label>
+        <input id="fullName" name="fullName" type="text" autocomplete="name" />
+        <label for="mobile">موبایل</label>
+        <input id="mobile" name="mobile" type="text" inputmode="numeric" autocomplete="tel" placeholder="۰۹۱۲۱۲۳۴۵۶۷" />
+        <label for="password">رمز</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" />
+        <div class="coach-actions"><button class="coach-btn" type="submit">ادامه به پرسش ایمنی</button></div>
+    }
+</section>

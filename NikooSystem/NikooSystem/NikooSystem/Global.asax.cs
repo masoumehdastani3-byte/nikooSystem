@@ -13,6 +13,7 @@ namespace NikooSystem
     {
         private static System.Threading.Timer _trialCleanupTimer;
         private static System.Threading.Timer _balePollTimer;
+        private static System.Threading.Timer _coachBaleTimer;
 
         protected void Application_Start()
         {
@@ -39,6 +40,7 @@ namespace NikooSystem
 
             // replies to support tickets written in Bale arrive even when no panel page is open
             _balePollTimer = new System.Threading.Timer(_ => BaleNotifier.PollInBackground(), null, TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(5));
+            _coachBaleTimer = new System.Threading.Timer(_ => CoachBale.RunInBackground(), null, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(10));
         }
 
         protected void Application_End()

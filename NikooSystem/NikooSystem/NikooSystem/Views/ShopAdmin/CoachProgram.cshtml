@@ -1,0 +1,50 @@
+@model List<CoachExercise>
+@{
+    Layout = "~/Views/Shared/_ShopAdminLayout.cshtml";
+    ViewBag.Title = "تمرین‌های ۸ هفته";
+    var company = (string)ViewBag.CompanyCode;
+    var price = (long)ViewBag.Price;
+    var weeks = (IReadOnlyList<CoachWeekInfo>)ViewBag.Weeks;
+}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <h2 class="mb-1">هسته تمرین</h2>
+        <p class="text-muted mb-0 small">متن روز را می‌توانید عوض کنید. شماره هفته، روز و محور امتیاز ثابت می‌ماند تا مسیر قابل‌سنجش بماند.</p>
+    </div>
+    <a class="btn-outline-store btn-sm" href="@Url.Action("CoachMembers", "ShopAdmin", new { company })">اعضا</a>
+</div>
+<div class="panel-card mb-3">
+    @using (Html.BeginForm("CoachPrice", "ShopAdmin", new { company }, FormMethod.Post, new { @class = "row g-2 align-items-end" }))
+    {
+        @Html.AntiForgeryToken()
+        <div class="col-md-4">
+            <label class="form-label" for="price">قیمت دوره ۸ هفته (تومان)</label>
+            <input class="form-control" id="price" name="price" type="number" min="0" value="@price" />
+        </div>
+        <div class="col-md-8">
+            <p class="small text-muted mb-1">صفر یعنی فروش آنلاین بسته است. عضو همچنان هفته اول را می‌بیند و شما می‌توانید دسترسی را دستی باز کنید.</p>
+            <button class="btn-store" type="submit">ذخیره قیمت</button>
+        </div>
+    }
+</div>
+@foreach (var week in weeks)
+{
+    <div class="panel-card mb-3">
+        <h5>هفته @week.Number.ToFa() — @week.Theme</h5>
+        <p class="small text-muted">@week.Goal · تمرکز امتیاز: @week.Focus</p>
+        <table class="table align-middle table-sm mb-0">
+            <thead><tr><th>روز</th><th>عنوان</th><th>محور</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var item in Model.Where(e => e.Week == week.Number))
+                {
+                    <tr>
+                        <td>@item.Day.ToFa()</td>
+                        <td>@item.Title</td>
+                        <td>@(item.Axis == "skill" ? "مهارت ارتباطی" : item.Axis == "bond" ? "کیفیت رابطه" : "رشد فردی")</td>
+                        <td><a href="@Url.Action("CoachExercise", "ShopAdmin", new { company, id = item.Id })">ویرایش متن</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

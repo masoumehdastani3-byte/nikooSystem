@@ -1,0 +1,36 @@
+@model CoachMember
+@{
+    Layout = "~/Views/Shared/_CoachLayout.cshtml";
+    ViewBag.Title = "دوره ۸ هفته";
+    var company = (string)ViewBag.CompanyCode;
+    var price = (long)ViewBag.Price;
+    var open = ViewBag.Open as bool? == true;
+    var canPay = ViewBag.CanPay as bool? == true;
+}
+<section class="coach-card">
+    <p class="coach-kicker">پکیج ۸ هفته</p>
+    <h1>ادامه مسیر، بعد از هفته اول</h1>
+    @if (open)
+    {
+        <p>دوره شما تا @Model.PackageUntil.Value.ToShamsi() باز است. روزهای جاافتاده حذف نمی‌شوند؛ از همان تمرین بعدی ادامه می‌دهید.</p>
+        <a class="coach-btn" href="@Url.Action("CoachToday", "Shop", new { company })">تمرین امروز</a>
+    }
+    else if (price <= 0)
+    {
+        <p>میزبان برنامه هنوز قیمت دوره را نگذاشته. هفته اول باز می‌ماند. برای ادامه، از همان میزبان بخواهید دسترسی را در پنل باز کند.</p>
+    }
+    else if (!canPay)
+    {
+        <p>قیمت دوره @price.ToToman() است، ولی درگاه پرداخت هنوز وصل نیست. هفته اول باز می‌ماند.</p>
+    }
+    else
+    {
+        <p>هفته‌های بعد از هفته اول با خرید دوره باز می‌شود. قیمت را میزبان همین برنامه تعیین کرده: @price.ToToman().</p>
+        <p>اگر چند روز تمرین نکنید، برنامه شما را عقب‌مانده حساب نمی‌کند. از همان نقطه با نسخه کوتاه‌تر ادامه می‌دهید.</p>
+        using (Html.BeginForm("CoachBuyNow", "Shop", new { company }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <button class="coach-btn" type="submit">پرداخت و شروع دوره</button>
+        }
+    }
+</section>

@@ -13,7 +13,7 @@
     var storeUrl = (string)ViewBag.StoreUrl;
     var serverIp = NikooSystem.Services.TenantProvisioningService.ServerIp;
     var rootDomain = NikooSystem.Services.TenantProvisioningService.RootDomain;
-    var firstItem = kind.IsRepair ? "پذیرش دستگاه" : kind.IsMenu ? "آیتم منو" : kind.IsContent ? "اولین مطلب" : kind.IsCampus ? "کلاس خصوصی" : kind.IsBooking ? "خدمات" : kind.IsDigital ? "اولین دوره یا کتاب" : "اولین محصول";
+    var firstItem = kind.IsCoach ? "تمرین و قیمت" : kind.IsRepair ? "پذیرش دستگاه" : kind.IsMenu ? "آیتم منو" : kind.IsContent ? "اولین مطلب" : kind.IsCampus ? "کلاس خصوصی" : kind.IsBooking ? "خدمات" : kind.IsDigital ? "اولین دوره یا کتاب" : "اولین محصول";
     var steps = new[] { "نام و لوگو", "ظاهر " + site, firstItem, kind.IsMenu ? "کارت QR" : kind.IsContent ? "نظرات و تماس" : "درگاه پرداخت", "آدرس سایت" };
 }
 <link href="@Url.Asset("~/Content/storefront-themes.css")" rel="stylesheet" />
@@ -22,7 +22,7 @@
 @if ((bool)ViewBag.Welcome)
 {
     <div class="alert alert-success">
-        <strong>@site شما ساخته شد!</strong> در ۵ قدم کوتاه آن را آماده @(kind.IsRepair ? "پذیرش" : kind.IsMenu ? "استفاده" : kind.IsContent ? "انتشار" : kind.IsCampus ? "کلاس و رزرو" : kind.IsBooking ? "نوبت‌دهی" : "فروش") کنید. هر قدم را می‌توانید رد کنید و بعداً از منوی کناری کامل کنید.
+        <strong>@site شما ساخته شد!</strong> در ۵ قدم کوتاه آن را آماده @(kind.IsCoach ? "شروع اعضا" : kind.IsRepair ? "پذیرش" : kind.IsMenu ? "استفاده" : kind.IsContent ? "انتشار" : kind.IsCampus ? "کلاس و رزرو" : kind.IsBooking ? "نوبت‌دهی" : "فروش") کنید. هر قدم را می‌توانید رد کنید و بعداً از منوی کناری کامل کنید.
     </div>
 }
 
@@ -235,6 +235,16 @@ else if (step == 3 && kind.Schedules)
             </div>
         </div>
     }
+}
+else if (step == 3 && kind.IsCoach)
+{
+    <h5>تمرین‌ها آماده‌اند</h5>
+    <p class="text-muted small">هسته ۸ هفته از قبل چیده شده. متن هر روز را می‌توانید عوض کنید. قیمت دوره را همین‌جا یا از صفحه تمرین‌ها بگذارید؛ صفر یعنی فروش آنلاین بسته است.</p>
+    <p><a class="btn-store" href="@Url.Action("CoachProgram","ShopAdmin", new { company })">تمرین‌ها و قیمت</a></p>
+    <div class="ob-actions">
+        <a href="@Url.Action("Setup", new { company, step = 2 })">بازگشت</a>
+        <a class="btn-store" href="@Url.Action("Setup", new { company, step = 4 })">ادامه <i class="bi bi-arrow-left"></i></a>
+    </div>
 }
 else if (step == 3 && kind.IsRepair)
 {

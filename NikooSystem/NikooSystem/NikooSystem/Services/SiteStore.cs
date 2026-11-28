@@ -279,7 +279,8 @@ namespace NikooSystem.Services
             { "school", "/Assets/img/products/store-school.jpg" },
             { "club", "/Assets/img/products/store-club.jpg" },
             { "corporate", "/Assets/img/products/store-cms.jpg" },
-            { "repair", "/Assets/img/products/store-gadget.jpg" }
+            { "repair", "/Assets/img/products/store-gadget.jpg" },
+            { "bond", "/Assets/img/products/store-consulting.jpg" }
         };
 
         private const string BookingTitle = "سایت مطب و کلینیک";
@@ -534,7 +535,38 @@ namespace NikooSystem.Services
             if (changed) UpdateProduct(product);
         }
 
-        /// <summary>Adds the repair-shop product so its subscription price can be edited with the other catalogue rows.</summary>
+        /// <summary>Adds the relationship-coach product so its subscription price can be edited with the other catalogue rows.</summary>
+        internal static void ApplyBondProduct()
+        {
+            var product = GetProducts().FirstOrDefault(p => p.DemoSlug == "bond");
+            var isNew = product == null;
+            if (isNew)
+            {
+                var cafe = GetProducts().FirstOrDefault(p => p.DemoSlug == "cafe");
+                product = new Product
+                {
+                    Price = cafe != null && cafe.Price > 0 ? cafe.Price : 10000,
+                    Title = "هم‌قدم؛ کوچ رشد رابطه",
+                    IsActive = true,
+                    Category = "نرم‌افزار خدماتی"
+                };
+            }
+
+            product.Title = "هم‌قدم؛ کوچ رشد رابطه";
+            product.DemoSlug = "bond";
+            product.IsFeatured = true;
+            if (string.IsNullOrWhiteSpace(product.Category) || product.Category == "فروشگاه آنلاین")
+                product.Category = "نرم‌افزار خدماتی";
+            product.ShortDescription = "برنامه ۸ هفته‌ای روزانه برای گفتگو و تفاهم؛ درمان و تشخیص بالینی نیست";
+            product.Description = "هم‌قدم روی زیرساخت نیکو اداره می‌شود و روبه‌روی کاربر برند خودش را دارد. عضو هر روز یک تمرین کوتاه انجام می‌دهد، سه امتیاز پیشرفت می‌بیند و بعد از هفته اول دوره ۸ هفته را می‌خرد. قیمت آن دوره را میزبان برنامه در پنل می‌گذارد.";
+            product.SeoTitle = "هم‌قدم؛ برنامه روزانه رشد گفتگوی زوجین";
+            product.SeoDescription = "کوچ تمرین گفتگو با برنامه ۸ هفته، سه امتیاز و غربال ایمنی. جایگزین مشاوره بالینی نیست.";
+            if (string.IsNullOrEmpty(product.ImageUrl) || product.ImageUrl.StartsWith("/Assets/img/portfolio/", StringComparison.OrdinalIgnoreCase))
+                product.ImageUrl = StoreDemoImages["bond"];
+            if (isNew) AddProduct(product);
+            else UpdateProduct(product);
+        }
+
         internal static void ApplyRepairProduct()
         {
             var product = GetProducts().FirstOrDefault(p => p.DemoSlug == "repair")

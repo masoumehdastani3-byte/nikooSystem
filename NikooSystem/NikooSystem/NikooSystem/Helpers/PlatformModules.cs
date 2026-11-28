@@ -34,9 +34,9 @@ namespace NikooSystem.Helpers
                 Id = "payment",
                 Icon = "bi-credit-card",
                 Name = "اتصال به درگاه بانک",
-                Summary = "پرداخت آنلاین مشتریان از طریق درگاه بانکی به حساب خودتان واریز می‌شود؛ فروش، شهریه یا بیعانه نوبت بدون واسطهٔ اضافه",
-                Kinds = new[] { SiteKinds.Shop, SiteKinds.Digital, SiteKinds.Booking, SiteKinds.Campus, SiteKinds.Repair },
-                Only = "فروشگاه، آموزش، نوبت‌دهی، باشگاه و تعمیرگاه",
+                Summary = "پرداخت آنلاین مشتریان از طریق درگاه بانکی به حساب خودتان واریز می‌شود؛ فروش، شهریه، بیعانه نوبت یا دوره ۸ هفته بدون واسطهٔ اضافه",
+                Kinds = new[] { SiteKinds.Shop, SiteKinds.Digital, SiteKinds.Booking, SiteKinds.Campus, SiteKinds.Repair, SiteKinds.Coach },
+                Only = "فروشگاه، آموزش، نوبت‌دهی، باشگاه، تعمیرگاه و کوچ رابطه",
                 Highlight = true
             },
             new PlatformModule

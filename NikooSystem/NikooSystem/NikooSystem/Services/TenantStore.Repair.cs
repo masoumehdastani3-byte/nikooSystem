@@ -16,6 +16,12 @@ namespace NikooSystem.Services
             AddDemo("REPAIR", "تعمیرگاه همراه", "repair");
         }
 
+        internal static void SeedBondDemo()
+        {
+            if (CompanyCodeExists("BOND")) return;
+            AddDemo("BOND", "هم‌قدم", "bond");
+        }
+
         /// <summary>Two sample jobs so a new shop is not an empty list. Called after the store lock is released.</summary>
         internal static void SeedSampleRepairs(string companyCode)
         {

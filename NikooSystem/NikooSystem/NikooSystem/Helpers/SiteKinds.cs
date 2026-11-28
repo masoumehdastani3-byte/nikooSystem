@@ -26,6 +26,7 @@ namespace NikooSystem.Helpers
         public bool IsCampus => Id == SiteKinds.Campus;
         public bool IsMenu => Id == SiteKinds.Menu;
         public bool IsRepair => Id == SiteKinds.Repair;
+        public bool IsCoach => Id == SiteKinds.Coach;
         /// <summary>Staff hours and appointments: clinics, and the private lessons of an academy or sports club.</summary>
         public bool Schedules => IsBooking || IsCampus;
         /// <summary>Sells something: has a catalogue, cart, checkout, orders and customers.</summary>
@@ -33,7 +34,7 @@ namespace NikooSystem.Helpers
         /// <summary>Receives money online (orders, or deposits of appointments), so it has a payment gateway.</summary>
         public bool TakesPayments => !IsContent && !IsMenu;
         /// <summary>How the owner's site is called in the panel: «فروشگاه» for selling sites, otherwise «سایت».</summary>
-        public string SiteNoun => IsMenu ? "منو" : Sells ? "فروشگاه" : "سایت";
+        public string SiteNoun => IsCoach ? "برنامه" : IsMenu ? "منو" : Sells ? "فروشگاه" : "سایت";
         /// <summary>Service-first businesses (salon/clinic/club/repair) — accounting copy stresses services over retail stock.</summary>
         public bool ServiceBusiness => IsBooking || IsCampus || IsRepair;
     }
@@ -47,6 +48,7 @@ namespace NikooSystem.Helpers
         public const string Campus = "campus";
         public const string Menu = "menu";
         public const string Repair = "repair";
+        public const string Coach = "coach";
 
         public static readonly IReadOnlyList<SiteKindInfo> All = new List<SiteKindInfo>
         {
@@ -192,6 +194,25 @@ namespace NikooSystem.Helpers
                     "کاربران پنل با نقش منشی برای پذیرش و صندوقدار برای دریافت",
                     "داشبورد شخصی با میانبرهای دلخواه برای دسترسی سریع به برگه‌ها",
                     "حسابداری دوطرفه، فاکتور خرید قطعه، انبار لوازم و صندوق فروش لوازم جانبی در کنار برگه تعمیر"
+                }
+            },
+            new SiteKindInfo
+            {
+                Id = Coach,
+                Name = "هم‌قدم؛ کوچ رشد رابطه",
+                Description = "برنامه ۸ هفته‌ای روزانه برای گفتگو و تفاهم زوجین؛ درمان و تشخیص بالینی نیست",
+                Icon = "bi-heart",
+                ItemsLabel = "تمرین‌ها",
+                Features = new[]
+                {
+                    "برند روبه‌رو مخصوص برنامه است و پنل عملیاتی همان پنل نیکو می‌ماند",
+                    "شروع فردی، غربال ایمنی، و ارزیابی کوتاه برای تنظیم لحن و ترتیب هفته‌ها",
+                    "هسته مشترک ۸ هفته با تمرین روزانه ۳ تا ۵ دقیقه‌ای",
+                    "اگر چند روز جا بماند، مسیر تنبیه نمی‌کند و نسخه کوتاه‌تر پیشنهاد می‌دهد",
+                    "سه امتیاز جدا: رشد فردی، مهارت ارتباطی، و کیفیت رابطه؛ بدون مقایسه با همسر",
+                    "پیشنهاد تمرین و بازخورد کوتاه از سمت سرور؛ کلید مدل در برنامه کاربر نیست",
+                    "خرید دوره ۸ هفته با قیمتی که میزبان در پنل می‌گذارد، و اعطای دستی دسترسی",
+                    "یادداشت خصوصی عضو در فهرست پنل نشان داده نمی‌شود"
                 }
             }
         };

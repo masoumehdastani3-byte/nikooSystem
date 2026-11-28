@@ -150,6 +150,8 @@ namespace NikooSystem.Services.Data
                         SiteContentStore.ApplyModuleFaqs();
                     });
                     NikooSchema.RunOnce("seed-repair-demo", TenantStore.SeedRepairDemo);
+                    NikooSchema.RunOnce("seed-bond-demo", TenantStore.SeedBondDemo);
+                    NikooSchema.RunOnce("site-bond-product", SiteStore.ApplyBondProduct);
                     NikooSchema.RunOnce("site-repair-product", () =>
                     {
                         SiteStore.ApplyRepairProduct();
