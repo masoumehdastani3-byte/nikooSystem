@@ -124,24 +124,38 @@ namespace NikooSystem.Helpers
                 && member.PackageUntil.HasValue && member.PackageUntil.Value.Date >= DateTime.Today;
         }
 
+        /// <summary>The 8 theme numbers in this member's order.</summary>
+        public static int[] MemberPath(CoachMember member) => Route(member);
+
         public static CoachDayPlan Plan(CoachMember member, IList<CoachExercise> exercises, IList<CoachCheckIn> done)
         {
-            var count = done == null ? 0 : done.Count;
-            var plan = new CoachDayPlan { Position = Math.Min(8, count / 7 + 1), Day = count % 7 + 1 };
-            if (count >= Days)
+            var list = done ?? new List<CoachCheckIn>();
+            var path = Route(member);
+            var plan = new CoachDayPlan();
+            var index = 0;
+            var nextDay = 1;
+            for (; index < path.Length; index++)
+            {
+                var have = list.Where(r => r.Week == path[index]).Select(r => r.Day).Distinct().ToList();
+                if (have.Count >= 7) continue;
+                nextDay = Enumerable.Range(1, 7).First(d => !have.Contains(d));
+                break;
+            }
+            if (index >= path.Length)
             {
                 plan.Finished = true;
                 plan.Position = 8;
                 plan.Day = 7;
-                plan.Week = Week(8);
+                plan.Week = Week(path[path.Length - 1]);
                 return plan;
             }
 
-            var path = Route(member);
-            var canonical = path[count / 7];
+            var canonical = path[index];
+            plan.Position = index + 1;
+            plan.Day = nextDay;
             plan.Week = Week(canonical);
-            plan.Exercise = exercises.FirstOrDefault(e => e.Week == canonical && e.Day == plan.Day);
-            plan.Locked = count >= FreeDays && !PackageOpen(member);
+            plan.Exercise = exercises == null ? null : exercises.FirstOrDefault(e => e.Week == canonical && e.Day == nextDay);
+            plan.Locked = list.Count >= FreeDays && !PackageOpen(member);
             var last = done == null ? null : done.LastOrDefault();
             plan.Easy = (member != null && member.Comfort == "low")
                 || (last != null && last.At.Date <= DateTime.Today.AddDays(-2));

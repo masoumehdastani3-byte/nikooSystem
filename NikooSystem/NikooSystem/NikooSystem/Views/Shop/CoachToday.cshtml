@@ -10,19 +10,19 @@
 <section class="coach-card">
     @if (Model.Finished)
     {
-        <p class="coach-kicker">پایان دوره</p>
+        <p class="coach-kicker">🏁 پایان دوره</p>
         <h1>هشت هفته تمام شد.</h1>
         <p>سه کار کوچک را ادامه بدهید. این برنامه جای مشاور برای ادامه راه نیست، ولی چیزی که ثبت کردید می‌ماند.</p>
         <a class="coach-btn" href="@Url.Action("CoachProgress", "Shop", new { company })">دیدن سه امتیاز</a>
     }
     else if (Model.Exercise == null)
     {
-        <h1>تمرین امروز هنوز چیده نشده.</h1>
+        <h1>⏳ تمرین امروز هنوز چیده نشده.</h1>
     }
     else
     {
-        <p class="coach-kicker">هفته @Model.Position.ToFa() از ۸ · روز @Model.Day.ToFa() · @Model.Week.Focus</p>
-        <h1>@Model.Week.Theme</h1>
+        <p class="coach-kicker">📅 هفته @Model.Position.ToFa() از ۸ · روز @Model.Day.ToFa() · @Model.Week.Focus</p>
+        <h1>🎯 @Model.Week.Theme</h1>
         <p>@Model.Week.Welcome</p>
         if (!string.IsNullOrWhiteSpace(start))
         {
@@ -38,7 +38,7 @@
                 <strong>@Model.Exercise.Title</strong>
                 <p>@Model.Body</p>
                 <div class="coach-write">
-                    <label for="note"><span>اینجا بنویسید:</span> @CoachProgram.WritePrompt(Model.Exercise.Week, Model.Exercise.Day)</label>
+                    <label for="note"><span>✍️ اینجا بنویسید:</span> @CoachProgram.WritePrompt(Model.Exercise.Week, Model.Exercise.Day)</label>
                     <textarea id="note" name="note" rows="3" maxlength="200"></textarea>
                 </div>
                 @if (!string.IsNullOrWhiteSpace(Model.Exercise.GoldenRule))
@@ -46,7 +46,7 @@
                     <p>@Model.Exercise.GoldenRule</p>
                 }
             </article>
-            <p>هفته اول باز بود. برای ادامه، دوره ۸ هفته را باز کنید.</p>
+            <p>🔒 هفته اول باز بود. برای ادامه، دوره ۸ هفته را باز کنید.</p>
             <div class="coach-actions">
                 <a class="coach-btn" href="@Url.Action("CoachBuy", "Shop", new { company })">@(price > 0 ? "خرید دوره" : "وضعیت دوره")</a>
             </div>
@@ -61,7 +61,7 @@
                     <p>@Model.Body</p>
                     <p>اگر امروز دعوایی پیش نیامد، تمرین لغو نمی‌شود. جملهٔ روبه‌روی «اینجا بنویسید» را در کادر بنویسید، یا یک بار آرام بلند بگویید.</p>
                     <div class="coach-write">
-                        <label for="note"><span>اینجا بنویسید:</span> @CoachProgram.WritePrompt(Model.Exercise.Week, Model.Exercise.Day)</label>
+                        <label for="note"><span>✍️ اینجا بنویسید:</span> @CoachProgram.WritePrompt(Model.Exercise.Week, Model.Exercise.Day)</label>
                         <textarea id="note" name="note" rows="3" maxlength="200"></textarea>
                     </div>
                     @if (!string.IsNullOrWhiteSpace(Model.Live))
@@ -83,29 +83,29 @@
                 </article>
                 <section class="coach-q coach-q-1">
                     <div class="coach-q-head">
-                        <h2>تمرین امروز را انجام دادید؟</h2>
+                        <h2>✅ تمرین امروز را انجام دادید؟</h2>
                         <p>اگر فقط نوشتید یا یک بار آرام گفتید، باز هم بله است. لازم نیست دعوا شده باشد.</p>
                     </div>
                     <div class="coach-choice">
-                        <label><input type="radio" name="done" value="yes" /> بله</label>
-                        <label><input type="radio" name="done" value="part" /> بخشی</label>
-                        <label><input type="radio" name="done" value="no" /> نه</label>
+                        <label><input type="radio" name="done" value="yes" /> ✅ بله</label>
+                        <label><input type="radio" name="done" value="part" /> 🌗 بخشی</label>
+                        <label><input type="radio" name="done" value="no" /> ✋ نه</label>
                     </div>
                 </section>
                 <section class="coach-q coach-q-2">
                     <div class="coach-q-head">
-                        <h2>آن اتفاق امروز افتاد؟</h2>
+                        <h2>💬 آن اتفاق امروز افتاد؟</h2>
                         <p>اگر پیش نیامد، جمله را بنویسید و «بله» بزنید.</p>
                     </div>
                     <div class="coach-choice">
-                        <label><input type="radio" name="moment" value="none" /> نیفتاد</label>
-                        <label><input type="radio" name="moment" value="used" /> افتاد و همان جمله را گفتم</label>
-                        <label><input type="radio" name="moment" value="missed" /> افتاد، ولی نتوانستم بگویم</label>
+                        <label><input type="radio" name="moment" value="none" /> 🌫 نیفتاد</label>
+                        <label><input type="radio" name="moment" value="used" /> 💬 افتاد و همان جمله را گفتم</label>
+                        <label><input type="radio" name="moment" value="missed" /> ⏸ افتاد، ولی نتوانستم بگویم</label>
                     </div>
                 </section>
                 <section class="coach-q coach-q-3">
                     <div class="coach-q-head">
-                        <h2><label for="hard">همین تمرین چقدر سخت بود؟</label></h2>
+                        <h2><label for="hard">💪 همین تمرین چقدر سخت بود؟</label></h2>
                         <p>۱ آسان است و ۵ سخت.</p>
                     </div>
                     <select id="hard" name="hard">
@@ -114,14 +114,14 @@
                 </section>
                 <section class="coach-q coach-q-4">
                     <div class="coach-q-head">
-                        <h2><label for="close">بعد از این کار حالتان چطور بود؟</label></h2>
+                        <h2><label for="close">🌡 بعد از این کار حالتان چطور بود؟</label></h2>
                         <p>۱ هنوز سنگین است و ۵ کمی سبک‌تر. لازم نیست حرفی زده باشید.</p>
                     </div>
                     <select id="close" name="close">
                         @for (var i = 1; i <= 5; i++) { <option value="@i">@i.ToFa()</option> }
                     </select>
                 </section>
-                <div class="coach-actions"><button class="coach-btn" type="submit">ثبت امروز</button></div>
+                <div class="coach-actions"><button class="coach-btn" type="submit">✅ ثبت امروز</button></div>
             }
         }
     }

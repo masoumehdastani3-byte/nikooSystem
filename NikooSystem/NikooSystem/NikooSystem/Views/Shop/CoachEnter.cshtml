@@ -4,7 +4,7 @@
     var company = (string)ViewBag.CompanyCode;
 }
 <section class="coach-card">
-    <h1>ورود</h1>
+    <h1>🔑 ورود</h1>
     @using (Html.BeginForm("CoachEnter", "Shop", new { company }, FormMethod.Post))
     {
         @Html.AntiForgeryToken()

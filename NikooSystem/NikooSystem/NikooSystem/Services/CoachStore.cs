@@ -151,14 +151,42 @@ namespace NikooSystem.Services
 
         public static void AddCheckIn(string companyCode, CoachCheckIn row)
         {
+            SaveCheckIn(companyCode, row, false);
+        }
+
+        /// <summary>Writes the day. The same week and day is updated, so a later feeling does not add a second row.</summary>
+        public static void SaveCheckIn(string companyCode, CoachCheckIn row)
+        {
+            SaveCheckIn(companyCode, row, true);
+        }
+
+        private static void SaveCheckIn(string companyCode, CoachCheckIn row, bool replaceSameDay)
+        {
             lock (Gate)
             using (var tx = NikooDb.Begin())
             {
-                row.Id = NikooDb.NextId(NikooTables.CoachCheckIns, companyCode, tx);
+                CoachCheckIn existing = null;
+                if (replaceSameDay)
+                {
+                    existing = NikooDb.Query(NikooTables.CoachCheckIns, new Row
+                    {
+                        ["CompanyCode"] = companyCode,
+                        ["CustomerId"] = row.CustomerId
+                    }, "[Id]", tx).FirstOrDefault(r => r.Week == row.Week && r.Day == row.Day);
+                }
                 row.Note = Clip(row.Note, 240);
                 row.Reply = Clip(row.Reply, 400);
                 row.At = DateTime.Now;
-                NikooDb.Insert(NikooTables.CoachCheckIns, row, companyCode, tx);
+                if (existing == null)
+                {
+                    row.Id = NikooDb.NextId(NikooTables.CoachCheckIns, companyCode, tx);
+                    NikooDb.Insert(NikooTables.CoachCheckIns, row, companyCode, tx);
+                }
+                else
+                {
+                    row.Id = existing.Id;
+                    NikooDb.Upsert(NikooTables.CoachCheckIns, row, companyCode, tx);
+                }
                 tx.Commit();
             }
         }

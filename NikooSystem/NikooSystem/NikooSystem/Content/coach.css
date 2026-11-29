@@ -34,7 +34,7 @@
 .coach-brand span { color: #6d7a74; font-size: .85rem; }
 
 .coach-nav { display: flex; gap: 14px; align-items: center; }
-.coach-nav a { color: #3f6f5b; text-decoration: none; }
+.coach-nav a, .coach-quiet { white-space: nowrap; }
 
 .coach-hero, .coach-card {
     background: #fffdf9;

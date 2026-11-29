@@ -10,8 +10,8 @@
     var botReady = ViewBag.BotReady as bool? == true;
 }
 <section class="coach-card">
-    <p class="coach-kicker">اپلیکیشن بله</p>
-    <h1>صبح تمرین، شب نتیجه.</h1>
+    <p class="coach-kicker">💬 اپلیکیشن بله</p>
+    <h1>🌅 صبح تمرین، 🌙 شب نتیجه.</h1>
     <p>ساعت صبح، تمرین همان روز می‌آید. ساعت شب می‌پرسد انجامش دادید یا نه. آخر هر هفته، کارنامهٔ همان هفته می‌آید. نمرهٔ کس دیگری این‌جا نیست.</p>
     @if (linked)
     {
@@ -28,21 +28,21 @@
     @using (Html.BeginForm("CoachBale", "Shop", new { company }, FormMethod.Post))
     {
         @Html.AntiForgeryToken()
-        <label for="morningHour">ساعت صبح</label>
+        <label for="morningHour">🌅 ساعت صبح</label>
         <select id="morningHour" name="morningHour">
             @for (var hour = 0; hour < 24; hour++)
             {
                 <option value="@hour" @(hour == morning ? "selected" : null)>@hour.ToFa():۰۰</option>
             }
         </select>
-        <label for="eveningHour">ساعت شب</label>
+        <label for="eveningHour">🌙 ساعت شب</label>
         <select id="eveningHour" name="eveningHour">
             @for (var hour = 0; hour < 24; hour++)
             {
                 <option value="@hour" @(hour == evening ? "selected" : null)>@hour.ToFa():۰۰</option>
             }
         </select>
-        <div class="coach-actions"><button class="coach-btn" type="submit">ذخیره ساعت‌ها</button></div>
+        <div class="coach-actions"><button class="coach-btn" type="submit">⏰ ذخیره ساعت‌ها</button></div>
     }
     @if (botReady)
     {
@@ -55,6 +55,15 @@
         {
             <p>این لینک تا ۱۵ دقیقه کار می‌کند. در بله بازش کنید:</p>
             <p><a href="@link">@link</a></p>
+        }
+    }
+    @if (linked)
+    {
+        <p>برای دیدن همان پیام‌ها بدون انتظار تا شب، این دکمه را بزنید. در بله روز را انتخاب کنید، بعد یکی از سه حالت، بعد حال همان روز.</p>
+        using (Html.BeginForm("CoachBaleTry", "Shop", new { company }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <div class="coach-actions"><button class="coach-btn" type="submit">🧪 همین الان در بله امتحان کن</button></div>
         }
     }
 </section>

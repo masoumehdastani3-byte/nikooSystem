@@ -25,26 +25,26 @@
             <nav class="coach-nav">
                 @if (Session["shop_cust_" + company] != null)
                 {
-                    <a href="@Url.Action("CoachToday", "Shop", new { company })">امروز</a>
-                    <a href="@Url.Action("CoachProgress", "Shop", new { company })">پیشرفت</a>
-                    <a href="@Url.Action("CoachBale", "Shop", new { company })">بله</a>
+                    <a href="@Url.Action("CoachToday", "Shop", new { company })">🌅 امروز</a>
+                    <a href="@Url.Action("CoachProgress", "Shop", new { company })">📋 پیشرفت</a>
+                    <a href="@Url.Action("CoachBale", "Shop", new { company })">💬 بله</a>
                     using (Html.BeginForm("CoachLeave", "Shop", new { company }, FormMethod.Post, new { style = "margin:0" }))
                     {
                         @Html.AntiForgeryToken()
-                        <button class="coach-quiet" type="submit">خروج</button>
+                        <button class="coach-quiet" type="submit">🚪 خروج</button>
                     }
                 }
                 else
                 {
-                    <a href="@Url.Action("CoachEnter", "Shop", new { company })">ورود</a>
-                    <a href="@Url.Action("CoachStart", "Shop", new { company })">شروع</a>
+                    <a href="@Url.Action("CoachEnter", "Shop", new { company })">🔑 ورود</a>
+                    <a href="@Url.Action("CoachStart", "Shop", new { company })">✨ شروع</a>
                 }
             </nav>
         </header>
         @Html.FlashMessages()
         @RenderBody()
         <footer class="coach-foot">
-            این برنامه درمان، تشخیص، یا جایگزین مشاوره تخصصی نیست. اگر ایمنی شما در خطر است با ۱۱۵ یا اورژانس اجتماعی ۱۲۳ تماس بگیرید.
+            ℹ️ این برنامه درمان، تشخیص، یا جایگزین مشاوره تخصصی نیست. اگر ایمنی شما در خطر است با ۱۱۵ یا اورژانس اجتماعی ۱۲۳ تماس بگیرید.
         </footer>
     </div>
 </body>

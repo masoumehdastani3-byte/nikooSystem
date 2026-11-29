@@ -4,7 +4,7 @@
     var company = (string)ViewBag.CompanyCode;
 }
 <section class="coach-card">
-    <p class="coach-kicker">قبل از تمرین</p>
+    <p class="coach-kicker">🛑 قبل از تمرین</p>
     <h1>این برنامه برای وقتی نیست که رابطه در خطر است.</h1>
     <p>برای زندگی مشترک، رابطه پارتنری، یا دوستی ادامه دار است؛ حتی اگر با هم زندگی نمی‌کنید. ترس و تهدید را در دیدار، تلفن و پیام هم حساب کنید. اگر یکی از سؤال‌ها درباره الان شماست، تمرین را شروع نمی‌کنیم و به‌جایش راه کمک را نشان می‌دهیم.</p>
     @using (Html.BeginForm("CoachSafety", "Shop", new { company }, FormMethod.Post))
@@ -12,7 +12,7 @@
         @Html.AntiForgeryToken()
         <section class="coach-q coach-q-1">
             <div class="coach-q-head">
-                <h2>در این رابطه از آسیب جسمی می‌ترسید؟</h2>
+                <h2>🛑 در این رابطه از آسیب جسمی می‌ترسید؟</h2>
                 <p>اگر جدا زندگی می‌کنید، دیدار، تلفن و پیام را هم حساب کنید.</p>
             </div>
             <div class="coach-choice">
@@ -22,7 +22,7 @@
         </section>
         <section class="coach-q coach-q-2">
             <div class="coach-q-head">
-                <h2>طرف مقابل شما را تهدید می‌کند؟</h2>
+                <h2>⚠️ طرف مقابل شما را تهدید می‌کند؟</h2>
                 <p>در خانه، بیرون، تلفن، یا پیام.</p>
             </div>
             <div class="coach-choice">
@@ -32,7 +32,7 @@
         </section>
         <section class="coach-q coach-q-3">
             <div class="coach-q-head">
-                <h2>افکار آسیب به خود دارید؟</h2>
+                <h2>🆘 افکار آسیب به خود دارید؟</h2>
                 <p>اگر بله، به‌جای تمرین راه کمک نشان داده می‌شود.</p>
             </div>
             <div class="coach-choice">
@@ -42,7 +42,7 @@
         </section>
         <section class="coach-q coach-q-4">
             <div class="coach-q-head">
-                <h2>مصرف مواد این تمرین را برایتان خطرناک کرده؟</h2>
+                <h2>🚫 مصرف مواد این تمرین را برایتان خطرناک کرده؟</h2>
                 <p>اگر تمرین را ناامن کرده، مسیر عادی بسته می‌شود.</p>
             </div>
             <div class="coach-choice">
@@ -52,7 +52,7 @@
         </section>
         <section class="coach-q coach-q-5">
             <div class="coach-q-head">
-                <h2>اگر نمی‌خواهید ادامه بدهید، همین‌جا بس کنید.</h2>
+                <h2>✋ اگر نمی‌خواهید ادامه بدهید، همین‌جا بس کنید.</h2>
                 <p>ادامه ندادن هم یک جواب معتبر است.</p>
             </div>
             <div class="coach-choice">

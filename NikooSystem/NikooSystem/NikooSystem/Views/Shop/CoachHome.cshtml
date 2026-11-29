@@ -4,27 +4,27 @@
     var signedIn = ViewBag.SignedIn as bool? == true;
 }
 <section class="coach-hero">
-    <p class="coach-kicker">برنامه ۸ هفته‌ای · روزانه ۳ تا ۵ دقیقه</p>
-    <h1>گفتگو و تفاهم، با تمرین کوچک روزانه بهتر می‌شود.</h1>
+    <p class="coach-kicker">📅 برنامه ۸ هفته‌ای · روزانه ۳ تا ۵ دقیقه</p>
+    <h1>💬 گفتگو و تفاهم، با تمرین کوچک روزانه بهتر می‌شود.</h1>
     <p class="coach-lead">هم‌قدم برای زن و شوهر، پارتنر، یا دوستی ادامه دار است. فرقی نمی‌کند با هم زندگی کنید یا جدا. برای وقتی است که رابطه به هم نریخته، ولی حرف‌ها تکراری، کوتاه، یا زود به دعوا کشیده می‌شود. قبل از تمرین چند سؤال می‌پرسیم تا بفهمیم معمولاً چه اتفاقی می‌افتد. کسی را مقصر نمی‌کنیم. بعد هر روز یک کار کوچک دارید، حتی اگر آن روز دعوایی نباشد.</p>
     <div class="coach-points">
-        <div><strong>رشد فردی</strong><span>حضور، احساس، و سهم خودتان</span></div>
-        <div><strong>مهارت حرف زدن</strong><span>شنیدن، خواهش روشن، و آشتی کوچک</span></div>
-        <div><strong>کیفیت رابطه</strong><span>قدردانی، نزدیکی، و شدت کمتر</span></div>
+        <div><strong>🌱 رشد فردی</strong><span>حضور، احساس، و سهم خودتان</span></div>
+        <div><strong>💬 مهارت حرف زدن</strong><span>شنیدن، خواهش روشن، و آشتی کوچک</span></div>
+        <div><strong>🤝 کیفیت رابطه</strong><span>قدردانی، نزدیکی، و شدت کمتر</span></div>
     </div>
     <div class="coach-actions">
         @if (signedIn)
         {
-            <a class="coach-btn" href="@Url.Action("CoachToday", "Shop", new { company })">تمرین امروز</a>
+            <a class="coach-btn" href="@Url.Action("CoachToday", "Shop", new { company })">🌅 تمرین امروز</a>
         }
         else
         {
-            <a class="coach-btn" href="@Url.Action("CoachStart", "Shop", new { company })">شروع فردی</a>
+            <a class="coach-btn" href="@Url.Action("CoachStart", "Shop", new { company })">✨ شروع فردی</a>
             <a class="coach-quiet" href="@Url.Action("CoachEnter", "Shop", new { company })">قبلاً شروع کرده‌ام</a>
         }
     </div>
 </section>
 <section class="coach-card">
-    <h2>این برنامه چه نیست</h2>
+    <h2>🛑 این برنامه چه نیست</h2>
     <p>درمان تروما، میانجیگری بحران، تشخیص اختلال، چت همدم بی‌ساختار، یا ابزار نظارت بر همسر نیست. اشتراک تمرین با همسر همیشه اختیاری است و پیش‌فرض، حریم فردی است.</p>
 </section>

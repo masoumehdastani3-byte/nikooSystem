@@ -8,7 +8,7 @@
     var canPay = ViewBag.CanPay as bool? == true;
 }
 <section class="coach-card">
-    <p class="coach-kicker">پکیج ۸ هفته</p>
+    <p class="coach-kicker">🔒 پکیج ۸ هفته</p>
     <h1>ادامه مسیر، بعد از هفته اول</h1>
     @if (open)
     {
@@ -30,7 +30,7 @@
         using (Html.BeginForm("CoachBuyNow", "Shop", new { company }, FormMethod.Post))
         {
             @Html.AntiForgeryToken()
-            <button class="coach-btn" type="submit">پرداخت و شروع دوره</button>
+            <button class="coach-btn" type="submit">🔒 پرداخت و شروع دوره</button>
         }
     }
 </section>

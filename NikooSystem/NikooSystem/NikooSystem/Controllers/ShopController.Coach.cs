@@ -28,6 +28,7 @@ namespace NikooSystem.Controllers
                 case "coachpaycallback":
                 case "coachbale":
                 case "coachbalelink":
+                case "coachbaletry":
                     return true;
                 default:
                     return false;
@@ -340,6 +341,19 @@ namespace NikooSystem.Controllers
             member.BaleCodeUntil = DateTime.Now.AddMinutes(NikooSystem.Services.CoachBale.CodeMinutes);
             CoachStore.SaveMember(CompanyCode, member);
             return Ok("کد وصل شدن آماده است. تا ۱۵ دقیقه از بله بازش کنید.", "CoachBale");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [NoIndex]
+        [ForKinds(SiteKinds.Coach)]
+        public async Task<ActionResult> CoachBaleTry()
+        {
+            var gate = GateMember(true);
+            if (gate != null) return gate;
+            var error = await NikooSystem.Services.CoachBale.SendTestAsync(CompanyCode, NeedMember());
+            if (error != null) return Fail(error, "CoachBale");
+            return Ok("پیام آزمایشی به بله رفت. در گفتگو روز را بزنید، بعد بله یا بخشی یا نه، بعد حال همان روز.", "CoachBale");
         }
 
         [HttpGet]
